@@ -66,6 +66,12 @@
       flex-wrap: nowrap;
     }
 
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .brand {
       display: flex;
       align-items: center;
@@ -683,6 +689,31 @@
       color: #fff;
     }
 
+    /* Custom Item 8-Point Resize Handles */
+    .item-resize-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+      border: 2px solid #7e22ce;
+      border-radius: 2px;
+      z-index: 15;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .item-resize-handle:hover {
+      background: #7e22ce;
+    }
+
+    .item-resize-handle[data-dir="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
+    .item-resize-handle[data-dir="n"]  { top: -6px; left: calc(50% - 5px); cursor: ns-resize; }
+    .item-resize-handle[data-dir="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
+    .item-resize-handle[data-dir="e"]  { top: calc(50% - 5px); right: -6px; cursor: ew-resize; }
+    .item-resize-handle[data-dir="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
+    .item-resize-handle[data-dir="s"]  { bottom: -6px; left: calc(50% - 5px); cursor: ns-resize; }
+    .item-resize-handle[data-dir="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .item-resize-handle[data-dir="w"]  { top: calc(50% - 5px); left: -6px; cursor: ew-resize; }
+
     /* Desk Group Bounding Chrome & Top-Right '...' Handle */
     .group-chrome {
       position: absolute;
@@ -1153,6 +1184,7 @@
       }
 
       .print-room-box .rotate-handle,
+      .print-room-box .item-resize-handle,
       .print-room-box .group-chrome,
       .print-room-box .wall-handle {
         display: none !important;
@@ -1193,7 +1225,7 @@
             <button id="clearClassesMenuBtn" class="dropdown-item clear-action" type="button">Rensa lista</button>
           </div>
         </div>
-        <input id="groupNameInput" class="meta-input" type="text" value="EN5222670" placeholder="T.ex. EN5222670" />
+        <input id="groupNameInput" class="meta-input" type="text" value="" placeholder="T.ex. EN5222670" />
 
         <div class="dropdown-anchor" id="roomDropdownWrap">
           <button id="roomDropdownBtn" class="meta-trigger" type="button" aria-expanded="false">
@@ -1207,11 +1239,16 @@
             <div class="dropdown-divider"></div>
             <div id="savedRoomsList" class="dropdown-list"></div>
             <div class="dropdown-divider"></div>
+            <button id="setDefaultRoomMenuBtn" class="dropdown-item" type="button">Spara som standard</button>
             <button id="clearRoomsMenuBtn" class="dropdown-item clear-action" type="button">Rensa lista</button>
           </div>
         </div>
-        <input id="roomNameInput" class="meta-input" type="text" value="K001" placeholder="T.ex. K001" />
+        <input id="roomNameInput" class="meta-input" type="text" value="" placeholder="T.ex. Z001" />
       </div>
+    </div>
+
+    <div class="topbar-center">
+
     </div>
 
     <div class="topbar-right">
@@ -1230,6 +1267,14 @@
         <span>Gör om</span>
       </button>
 
+      <button id="helpBtn" class="btn" type="button" title="Hjälp &amp; snabbguide">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Hjälp</span>
+      </button>
       <div class="divider-v"></div>
 
       <button id="printBtn" class="btn" title="Skriv ut klassrummet på en sida">
@@ -1415,7 +1460,7 @@
       <!-- Transformed World Stage -->
       <div id="viewportTransform" class="viewport-transform">
         <div id="classroomRoom" class="classroom-room">
-          <div id="roomHeaderTag" class="room-header-tag">K001 — EN5222670</div>
+          <div id="roomHeaderTag" class="room-header-tag">EN5222670 - K001</div>
           <div id="roomDimsTag" class="room-dims-tag">800 × 800</div>
           <div class="wall-handle" data-dir="nw"></div>
           <div class="wall-handle" data-dir="n"></div>
@@ -1558,6 +1603,23 @@
     </div>
   </div>
 
+  <!-- Help Modal (closes on X, click on popup, or click outside popup) -->
+  <div id="helpModal" class="modal-backdrop">
+    <div id="helpModalCard" class="modal-card" style="max-width:1200px;cursor:pointer;">
+      <div class="modal-header">
+        <span class="modal-title">Hjälp &amp; Snabbguide</span>
+        <button id="closeHelpXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div id="helpModalContent" class="modal-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--text-main);">
+        <p><strong>Möblera klassrummet:</strong> Klicka på objekten i vänsterpanelen för att lägga till bänkar, kateder, tavla, dörr eller ett <em>Eget objekt</em> (som kan dras i kanterna för att ändra storlek).</p>
+        <p><strong>Gruppera &amp; flytta:</strong> Dra en elevbänk intill en annan för att koppla ihop dem till en grupp. Dra i <strong>...</strong>-fliken uppe till höger för att flytta hela gruppen.</p>
+        <p><strong>Placera elever:</strong> Klistra in elevnamn i listan till vänster och klicka på <em>Slumpa placering</em>. Dubbelklicka på två bänkar i rad för att byta plats på dem.</p>
+        <p><strong>Spara i webbläsaren:</strong> Klicka på <em>Klass</em> eller <em>Sal</em> i toppmenyn för att spara och ladda dina layouter direkt i webbläsaren. Dessa sparas endast på din egna enhet.</p>
+        <img src="bilder/Bordsplaceringar-guide.png" alt="Bordsplacering guide">
+      </div>
+    </div>
+  </div>
+
   <!-- Dedicated Single-Page Print Mount -->
   <div id="printOnlyRoot">
     <div id="printScaledStage">
@@ -1628,8 +1690,8 @@
     // Compact Default 800x800 layout
     const DEFAULT_LAYOUT_DATA = {
       schemaVersion: SCHEMA_VERSION,
-      roomName: "K001",
-      groupName: "EN5222670",
+      roomName: "",
+      groupName: "",
       room: { x: 0, y: 0, width: 800, height: 800 },
       itemDefaults: {
         desk: { width: 84, height: 56 },
@@ -1923,7 +1985,7 @@
       classroomRoomEl.style.width = `${state.room.width}px`;
       classroomRoomEl.style.height = `${state.room.height}px`;
 
-      const titleParts = [state.roomName.trim(), state.groupName.trim()].filter(Boolean);
+      const titleParts = [state.groupName.trim(), state.roomName.trim()].filter(Boolean);
       roomHeaderTagEl.textContent = titleParts.length ? titleParts.join(" — ") : "Klassrum";
       roomDimsTagEl.textContent = `${Math.round(state.room.width)} × ${Math.round(state.room.height)}`;
     }
@@ -1964,6 +2026,18 @@
           rotHandle.title = "Dra för att rotera";
           rotHandle.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`;
           el.appendChild(rotHandle);
+
+          // 8-point resize handles for "Eget objekt" (custom items)
+          if (item.type === "custom") {
+            ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(dir => {
+              const rh = document.createElement("div");
+              rh.className = "item-resize-handle";
+              rh.dataset.resizeItemId = item.id;
+              rh.dataset.dir = dir;
+              rh.title = "Dra för att ändra storlek";
+              el.appendChild(rh);
+            });
+          }
         }
 
         itemsLayerEl.appendChild(el);
@@ -2268,6 +2342,24 @@
         return;
       }
 
+      // 2b. Custom item ('Eget objekt') resize handle
+      const itemResizeHandle = e.target.closest(".item-resize-handle");
+      if (itemResizeHandle) {
+        e.stopPropagation();
+        state.swapSourceDeskId = null;
+        const item = state.items.find(i => i.id === itemResizeHandle.dataset.resizeItemId);
+        if (!item) return;
+        pushHistory();
+        interaction = {
+          mode: "resizeItem",
+          itemId: item.id,
+          dir: itemResizeHandle.dataset.dir,
+          origItem: { x: item.x, y: item.y, width: item.width, height: item.height, rotation: item.rotation || 0 }
+        };
+        workspaceEl.setPointerCapture(e.pointerId);
+        return;
+      }
+
       // 3. Group '...' top-right handle -> move entire group OR all currently selected items/groups together
       const groupHandle = e.target.closest(".group-handle");
       if (groupHandle) {
@@ -2503,6 +2595,55 @@
         item.rotation = normalizeAngle(Math.round(rawRot / step) * step);
         renderItems();
         renderGroups();
+        return;
+      }
+
+      if (interaction.mode === "resizeItem") {
+        const item = state.items.find(i => i.id === interaction.itemId);
+        if (!item) return;
+        const orig = interaction.origItem;
+        const dir = interaction.dir;
+        const rad = (orig.rotation * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+
+        // Anchor is the opposite corner/edge in local item coordinates
+        const ax = dir.includes("w") ? orig.width / 2 : (dir.includes("e") ? -orig.width / 2 : 0);
+        const ay = dir.includes("n") ? orig.height / 2 : (dir.includes("s") ? -orig.height / 2 : 0);
+
+        const origCx = orig.x + orig.width / 2;
+        const origCy = orig.y + orig.height / 2;
+        const worldAnchorX = origCx + ax * cos - ay * sin;
+        const worldAnchorY = origCy + ax * sin + ay * cos;
+
+        // Vector from world anchor to pointer projected onto item's local axes
+        const vx = world.x - worldAnchorX;
+        const vy = world.y - worldAnchorY;
+        const localVx = vx * cos + vy * sin;
+        const localVy = -vx * sin + vy * cos;
+
+        const minW = 30;
+        const minH = 20;
+        let newW = orig.width;
+        let newH = orig.height;
+
+        if (dir.includes("e")) newW = Math.max(minW, snapVal(localVx, GRID_SIZE));
+        if (dir.includes("w")) newW = Math.max(minW, snapVal(-localVx, GRID_SIZE));
+        if (dir.includes("s")) newH = Math.max(minH, snapVal(localVy, GRID_SIZE));
+        if (dir.includes("n")) newH = Math.max(minH, snapVal(-localVy, GRID_SIZE));
+
+        const newAx = dir.includes("w") ? newW / 2 : (dir.includes("e") ? -newW / 2 : 0);
+        const newAy = dir.includes("n") ? newH / 2 : (dir.includes("s") ? -newH / 2 : 0);
+
+        const newCx = worldAnchorX - (newAx * cos - newAy * sin);
+        const newCy = worldAnchorY - (newAx * sin + newAy * cos);
+
+        item.width = newW;
+        item.height = newH;
+        item.x = newCx - newW / 2;
+        item.y = newCy - newH / 2;
+
+        renderItems();
         return;
       }
 
@@ -3453,8 +3594,6 @@
     // =========================================================================
     // BROWSER LOCALSTORAGE PERSISTENCE, DROPDOWNS & SUMMER BREAK TRACKER
     // =========================================================================
-    let memoryStorageFallback = null;
-
     function buildExportPayload(includeStudentsAndRules = true) {
       const exportDefaults = {
         desk: { width: 84, height: 56 },
@@ -3486,27 +3625,27 @@
     }
 
     function readStorageStore() {
-      const fallback = memoryStorageFallback || { classes: {}, classrooms: {}, lastVisited: null };
+      const emptyStore = { classes: {}, classrooms: {}, defaultLayout: null, lastVisited: null };
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fallback;
+        if (!raw) return emptyStore;
         const parsed = JSON.parse(raw);
         return {
           classes: parsed && typeof parsed.classes === "object" && parsed.classes ? parsed.classes : {},
           classrooms: parsed && typeof parsed.classrooms === "object" && parsed.classrooms ? parsed.classrooms : {},
+          defaultLayout: parsed && typeof parsed.defaultLayout === "object" ? parsed.defaultLayout : null,
           lastVisited: parsed && typeof parsed.lastVisited === "string" ? parsed.lastVisited : null
         };
       } catch (err) {
-        return fallback;
+        return emptyStore;
       }
     }
 
     function writeStorageStore(store) {
-      memoryStorageFallback = store;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
       } catch (err) {
-        // Silent fallback to in-memory store if iframe blocks localStorage
+        showToast("Kunde inte spara i webbläsaren");
       }
     }
 
@@ -3695,6 +3834,16 @@
       }
     });
 
+    // Save current classroom layout (without student names) as startup default
+    document.getElementById("setDefaultRoomMenuBtn").addEventListener("click", () => {
+      closeAllMetaDropdowns();
+      const latestStore = readStorageStore();
+      latestStore.defaultLayout = buildExportPayload(false);
+      writeStorageStore(latestStore);
+      const label = state.roomName.trim() ? `"${state.roomName.trim()}"` : "aktuell layout";
+      showToast(`Sparade ${label} som standardvy`);
+    });
+
     // Selective Clear List Modal (Classes or Classrooms)
     const clearListModalEl = document.getElementById("clearListModal");
     const clearListModalTitleEl = document.getElementById("clearListModalTitle");
@@ -3858,7 +4007,7 @@
     });
 
     // =========================================================================
-    // HIGH-RESOLUTION CLASSROOM RASTERIZATION (USED FOR GOOGLE SITES PRINT & PDF)
+    // HIGH-RESOLUTION CLASSROOM RASTERIZATION (USED FOR PDF EXPORT)
     // =========================================================================
     function wrapCanvasText(ctx, text, maxWidth) {
       const words = text.split(/\s+/);
@@ -3908,7 +4057,7 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, logicalW, logicalH);
 
-      const titleParts = [state.roomName.trim(), state.groupName.trim()].filter(Boolean);
+      const titleParts = [state.groupName.trim(), state.roomName.trim()].filter(Boolean);
       const headerText = titleParts.length ? titleParts.join(" — ") : "Klassrum";
       ctx.fillStyle = "#0f172a";
       ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -4035,14 +4184,14 @@
       return canvas;
     }
 
-    // Google Sites iframe-friendly single-page print action
+    // Single-page print action
     function prepareSinglePagePrint() {
       const printHeaderEl = document.getElementById("printHeader");
       const printRoomBoxEl = document.getElementById("printRoomBox");
       const printScaledStageEl = document.getElementById("printScaledStage");
       const dynStyleEl = document.getElementById("dynamicPrintPageStyle");
 
-      const titleParts = [state.roomName.trim(), state.groupName.trim()].filter(Boolean);
+      const titleParts = [state.groupName.trim(), state.roomName.trim()].filter(Boolean);
       printHeaderEl.textContent = titleParts.length ? titleParts.join(" — ") : "Klassrum";
 
       printRoomBoxEl.style.width = `${state.room.width}px`;
@@ -4085,85 +4234,31 @@
       printScaledStageEl.style.transform = `scale(${scale.toFixed(4)})`;
     }
 
-    function printClassroomGoogleSitesSafe() {
-      prepareSinglePagePrint();
-
-      const isEmbedded = (() => {
-        try {
-          return window.self !== window.top;
-        } catch (err) {
-          return true;
-        }
-      })();
-
-      if (!isEmbedded) {
-        setTimeout(() => window.print(), 40);
-        return;
-      }
-
-      // Google Sites sandboxed iframes frequently block window.print(); open a clean print popup/tab with high-res layout
-      const canvas = renderClassroomToHighResCanvas(3.5);
-      const dataUrl = canvas.toDataURL("image/png");
-      const titleParts = [state.roomName.trim(), state.groupName.trim()].filter(Boolean);
-      const docTitle = titleParts.length ? titleParts.join(" — ") : "Klassrum";
-
-      const printWin = window.open("", "_blank");
-      if (printWin) {
-        printWin.document.open();
-        printWin.document.write(`<!DOCTYPE html>
-<html lang="sv">
-<head>
-  <meta charset="UTF-8" />
-  <title>${escapeHtml(docTitle)}</title>
-  <style>
-    @page { margin: 8mm; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #ffffff;
-    }
-    img {
-      max-width: 98vw;
-      max-height: 96vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-    }
-  </style>
-</head>
-<body>
-  <img id="printImg" src="${dataUrl}" alt="${escapeAttr(docTitle)}" />
-  <script>
-    const img = document.getElementById("printImg");
-    const trigger = () => {
-      window.focus();
-      window.print();
-    };
-    if (img.complete) setTimeout(trigger, 60);
-    else img.onload = () => setTimeout(trigger, 60);
-  <\/script>
-</body>
-</html>`);
-        printWin.document.close();
-      } else {
-        // Fallback if browser popup blocker intercepted window.open
-        try {
-          window.print();
-        } catch (err) {
-          exportClassroomToPdf();
-          showToast("Utskrift blockerades av webbläsaren — laddade ner PDF istället");
-        }
-      }
-    }
-
     document.getElementById("printBtn").addEventListener("click", (e) => {
       e.currentTarget.blur();
-      printClassroomGoogleSitesSafe();
+      prepareSinglePagePrint();
+      setTimeout(() => window.print(), 40);
+    });
+
+    // Help Modal (closes on X button, clicking on popup, or clicking outside popup)
+    const helpModalEl = document.getElementById("helpModal");
+
+    document.getElementById("helpBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      helpModalEl.classList.add("open");
+    });
+
+    function closeHelpModal() {
+      helpModalEl.classList.remove("open");
+    }
+
+    document.getElementById("closeHelpXBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeHelpModal();
+    });
+
+    helpModalEl.addEventListener("click", () => {
+      closeHelpModal();
     });
 
     // =========================================================================
@@ -4256,6 +4351,10 @@
 
     // Initialize Application
     window.addEventListener("resize", fitRoomInView);
+    const initialStore = readStorageStore();
+    if (initialStore.defaultLayout) {
+      applyLayoutObject(initialStore.defaultLayout, "", { layoutOnly: true, recordHistory: false });
+    }
     renderDropdownLists();
     renderAll();
     fitRoomInView();
