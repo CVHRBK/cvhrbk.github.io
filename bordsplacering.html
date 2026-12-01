@@ -327,8 +327,8 @@
 
     /* Single Left Sidebar */
     .sidebar {
-      width: 296px;
-      min-width: 296px;
+      width: 255px;
+      min-width: 255px;
       background: var(--bg-panel);
       border-right: 1px solid var(--border);
       display: flex;
@@ -408,29 +408,79 @@
       color: var(--accent);
     }
 
+    .student-input-wrap {
+      flex: 1;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .student-input-wrap:focus-within {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
     .student-textarea {
       width: 100%;
       flex: 1;
-      min-height: 96px;
+      min-height: 60px;
       resize: none;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
+      border: none;
+      border-radius: 0;
       padding: 9px 10px;
       font-family: inherit;
       font-size: 12.5px;
       line-height: 1.45;
       color: var(--text-main);
-      background: var(--bg-subtle);
+      background: transparent;
       user-select: text;
       -webkit-user-select: text;
       overflow-y: auto;
-      transition: border-color 0.15s, background 0.15s;
     }
 
     .student-textarea:focus {
       outline: none;
-      border-color: var(--accent);
-      background: #fff;
+    }
+
+    .student-warning-banner {
+      display: none;
+      background: var(--danger-soft);
+      border-top: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .student-warning-banner.visible {
+      display: block;
+    }
+
+    .merge-yes-btn {
+      margin-left: 6px;
+      padding: 1px 8px;
+      height: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid #fca5a5;
+      background: #ffffff;
+      color: var(--danger);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .merge-yes-btn:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
     }
 
     .sidebar-footer {
@@ -638,6 +688,15 @@
       pointer-events: none;
     }
 
+    .item-door.flipped .door-swing {
+      left: auto;
+      right: 0;
+      border-left: none;
+      border-right: 1.5px dashed rgba(21, 128, 61, 0.55);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 100%;
+    }
+
     .item-custom {
       background: #f3e8ff;
       border: 1.5px solid #7e22ce;
@@ -689,6 +748,42 @@
       color: #fff;
     }
 
+    /* Door Flip Handle (opposite rotation handle) */
+    .flip-handle {
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #15803d;
+      color: #15803d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .flip-handle::before {
+      content: "";
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      width: 1.5px;
+      height: 8px;
+      background: #15803d;
+      transform: translateX(-50%);
+    }
+
+    .flip-handle:hover {
+      background: #15803d;
+      color: #fff;
+    }
+
     /* Custom Item 8-Point Resize Handles */
     .item-resize-handle {
       position: absolute;
@@ -703,6 +798,14 @@
 
     .item-resize-handle:hover {
       background: #7e22ce;
+    }
+
+    .item-whiteboard .item-resize-handle {
+      border-color: #0284c7;
+    }
+
+    .item-whiteboard .item-resize-handle:hover {
+      background: #0284c7;
     }
 
     .item-resize-handle[data-dir="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
@@ -900,6 +1003,72 @@
       cursor: pointer;
     }
 
+    /* Projector Mode */
+    .projector-exit-btn,
+    .projector-randomize-btn {
+      display: none;
+    }
+
+    body.projector-mode .topbar,
+    body.projector-mode .sidebar,
+    body.projector-mode .floating-bar,
+    body.projector-mode .zoom-controls,
+    body.projector-mode .wall-handle,
+    body.projector-mode .room-dims-tag,
+    body.projector-mode .rotate-handle,
+    body.projector-mode .flip-handle,
+    body.projector-mode .item-resize-handle,
+    body.projector-mode .group-chrome {
+      display: none !important;
+    }
+
+    body.projector-mode .app-body {
+      height: 100%;
+    }
+
+    body.projector-mode .workspace {
+      cursor: default;
+    }
+
+    body.projector-mode .classroom-room,
+    body.projector-mode .room-item {
+      cursor: default;
+    }
+
+    body.projector-mode .projector-exit-btn {
+      display: inline-flex;
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 20px;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+    }
+
+    body.projector-mode .projector-exit-btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    body.projector-mode .projector-randomize-btn {
+      display: inline-flex;
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -922,6 +1091,11 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.toast-warning {
+      background: var(--danger);
+      font-weight: 700;
     }
 
     /* Modals */
@@ -1184,6 +1358,7 @@
       }
 
       .print-room-box .rotate-handle,
+      .print-room-box .flip-handle,
       .print-room-box .item-resize-handle,
       .print-room-box .group-chrome,
       .print-room-box .wall-handle {
@@ -1265,6 +1440,15 @@
           <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
         </svg>
         <span>Gör om</span>
+      </button>
+
+      <button id="projectorBtn" class="btn" type="button" title="Projektorläge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>Projektor</span>
       </button>
 
       <button id="helpBtn" class="btn" type="button" title="Hjälp &amp; snabbguide">
@@ -1352,7 +1536,7 @@
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            <span>Eget objekt</span>
+            <span>Annat</span>
           </button>
         </div>
       </div>
@@ -1362,7 +1546,12 @@
           <span class="section-title">Elevlista</span>
           <span id="studentCountPill" class="count-pill">0 st</span>
         </div>
-        <textarea id="studentNamesInput" class="student-textarea" placeholder="Klistra in elevnamn, ett namn per rad..."></textarea>
+        <div class="student-input-wrap">
+          <textarea id="studentNamesInput" class="student-textarea" placeholder="Klistra in elevnamn, ett namn per rad..."></textarea>
+          <div id="studentWarningBanner" class="student-warning-banner">
+            Fler elever än bänkar!<br />Slå ihop namn? <button id="mergeNamesYesBtn" class="merge-yes-btn" type="button">Ja</button>
+          </div>
+        </div>
 
         <div class="sidebar-footer">
           <button id="randomizeBtn" class="btn btn-primary" type="button">
@@ -1398,7 +1587,7 @@
                 <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
                 <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
               </svg>
-              <span>Rensa</span>
+              <span id="clearNamesBtnText">Rensa allt</span>
             </button>
           </div>
         </div>
@@ -1482,6 +1671,19 @@
         <div id="zoomReadout" class="zoom-readout" title="Återställ vy">100%</div>
         <button id="zoomInBtn" class="zoom-btn" type="button" title="Zooma in">+</button>
       </div>
+
+      <!-- Projector Mode Controls -->
+      <button id="exitProjectorBtn" class="projector-exit-btn" type="button" title="Avsluta projektorläge" aria-label="Avsluta projektorläge">&times;</button>
+      <button id="projectorRandomizeBtn" class="btn btn-primary projector-randomize-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 3 21 3 21 8"></polyline>
+          <line x1="4" y1="20" x2="21" y2="3"></line>
+          <polyline points="21 16 21 21 16 21"></polyline>
+          <line x1="15" y1="15" x2="21" y2="21"></line>
+          <line x1="4" y1="4" x2="9" y2="9"></line>
+        </svg>
+        <span>Slumpa placering</span>
+      </button>
     </main>
   </div>
 
@@ -1490,7 +1692,7 @@
     <div class="modal-card small">
       <div class="modal-header">
         <span class="modal-title">Nytt klassrumsobjekt</span>
-        <button id="closeCustomModalBtn" class="btn btn-ghost" type="button">Stäng</button>
+        <button id="closeCustomModalBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
       </div>
       <div class="modal-body">
         <input id="customItemNameInput" class="text-input-full" type="text" placeholder="T.ex. Stol, Pulpet, Skåp..." />
@@ -1507,7 +1709,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <span class="modal-title">Avancerade placeringsregler</span>
-        <button id="closeAdvancedBtn" class="btn btn-ghost" type="button">Stäng</button>
+        <button id="closeAdvancedBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
       </div>
       <div class="modal-body">
         <!-- Privacy Gate View -->
@@ -1525,14 +1727,80 @@
 
         <!-- Rules Table View -->
         <div id="rulesTableView" style="display:none;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+            <label for="fillDirectionSelect" style="font-size:12px;font-weight:600;color:var(--text-main);">Fyll bänkar från:</label>
+            <select id="fillDirectionSelect" class="rule-select" style="width:auto;min-width:118px;">
+              <option value="">Automatiskt</option>
+              <option value="right">Höger</option>
+              <option value="front-right">Höger fram</option>
+              <option value="front">Fram</option>
+              <option value="front-left">Vänster fram</option>
+              <option value="left">Vänster</option>
+              <option value="back-left">Vänster bak</option>
+              <option value="back">Bak</option>
+              <option value="back-right">Höger bak</option>
+            </select>
+          </div>
           <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
             Ange samma siffra i <strong>Tillsammans #</strong> för elever som ska sitta bredvid varandra, eller samma siffra i <strong>Åtskilda #</strong> för elever som ska hållas åtskilda.
           </p>
           <div id="rulesTableContainer"></div>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button id="clearAdvancedPageBtn" class="btn" type="button" style="background:transparent;">Töm sidan</button>
         <button id="saveAdvancedBtn" class="btn btn-primary" type="button">Klar</button>
+      </div>
+    </div>
+  </div>
+
+ <!-- Clear All Selective Modal -->
+  <div id="clearAllModal" class="modal-backdrop">
+    <div class="modal-card small" style="max-width:460px;">
+      <div class="modal-header">
+        <span class="modal-title">Rensa sparad data.</span>
+        <button id="closeClearAllXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+          OBS! Detta rensar sparad data som inte går att ångra!
+        </p>
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">
+                <input id="clearAllSelectAll" type="checkbox" title="Markera/avmarkera alla" />
+              </th>
+              <th>Markera vad du vill rensa:</th>
+            </tr>
+          </thead>
+          <tbody id="clearAllTableBody">
+            <tr>
+              <td><input type="checkbox" data-clear-target="classroom" /></td>
+              <td style="font-weight:500;">Objekt i klassrummet</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="classes" /></td>
+              <td style="font-weight:500;">Sparad lista med klasser</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="classrooms" /></td>
+              <td style="font-weight:500;">Sparad lista med salar</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="advancedRules" /></td>
+              <td style="font-weight:500;">Alla avancerade placeringsregler</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="defaultLayout" /></td>
+              <td style="font-weight:500;">Sparad standardlayout</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelClearAllBtn" class="btn" type="button">Avbryt</button>
+        <button id="confirmClearAllBtn" class="btn btn-danger" type="button">Rensa</button>
       </div>
     </div>
   </div>
@@ -1661,6 +1929,7 @@
         width: raw.width !== undefined ? raw.width : def.width,
         height: raw.height !== undefined ? raw.height : def.height,
         rotation: raw.rotation !== undefined ? raw.rotation : 0,
+        flipped: Boolean(raw.flipped),
         label: raw.label !== undefined ? raw.label : (def.label || ""),
         groupId: raw.groupId !== undefined ? raw.groupId : null,
         z: raw.z !== undefined ? raw.z : 10
@@ -1678,6 +1947,7 @@
       if (item.width !== def.width) out.width = item.width;
       if (item.height !== def.height) out.height = item.height;
       if (item.rotation) out.rotation = item.rotation;
+      if (item.flipped) out.flipped = true;
       if (item.label !== (def.label || "")) out.label = item.label;
       if (item.groupId) out.groupId = item.groupId;
       if (item.z !== undefined) out.z = item.z;
@@ -1761,6 +2031,8 @@
       groups: DEFAULT_LAYOUT_DATA.groups.map(g => ({ ...g, memberIds: [...g.memberIds], locked: true })),
       studentNamesText: "",
       studentRules: {},
+      fillDirection: "",
+      projectorMode: false,
       selectedIds: new Set(),
       swapSourceDeskId: null,
       clipboard: null,
@@ -1788,14 +2060,18 @@
     const groupNameInputEl = document.getElementById("groupNameInput");
     const studentNamesInputEl = document.getElementById("studentNamesInput");
     const studentCountPillEl = document.getElementById("studentCountPill");
+    const studentWarningBannerEl = document.getElementById("studentWarningBanner");
+    const clearNamesBtnTextEl = document.getElementById("clearNamesBtnText");
+    const fillDirectionSelectEl = document.getElementById("fillDirectionSelect");
     const zoomReadoutEl = document.getElementById("zoomReadout");
     const undoBtnEl = document.getElementById("undoBtn");
     const redoBtnEl = document.getElementById("redoBtn");
     const toastEl = document.getElementById("toast");
 
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, isWarning = false) {
       toastEl.textContent = msg;
+      toastEl.classList.toggle("toast-warning", Boolean(isWarning));
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
@@ -1821,8 +2097,8 @@
       return a;
     }
 
-    function getRotationStep(item) {
-      return (item.type === "whiteboard" || item.type === "door") ? 45 : 15;
+    function getRotationStep() {
+      return 15;
     }
 
     function getRotatedBounds(item) {
@@ -1854,7 +2130,8 @@
         items: state.items,
         groups: state.groups,
         studentNamesText: state.studentNamesText,
-        studentRules: state.studentRules
+        studentRules: state.studentRules,
+        fillDirection: state.fillDirection,
       });
     }
 
@@ -1876,11 +2153,14 @@
       state.groups = data.groups;
       state.studentNamesText = data.studentNamesText;
       state.studentRules = data.studentRules || {};
+      state.fillDirection = data.fillDirection || "";
       state.selectedIds.clear();
       state.swapSourceDeskId = null;
       roomNameInputEl.value = state.roomName;
       groupNameInputEl.value = state.groupName;
       studentNamesInputEl.value = state.studentNamesText;
+      if (fillDirectionSelectEl) fillDirectionSelectEl.value = state.fillDirection;
+      if (fillRowByRowCheckboxEl) fillRowByRowCheckboxEl.checked = state.fillRowByRow;
       updateStudentCount();
       renderAll();
     }
@@ -1927,6 +2207,17 @@
 
     function fitRoomInView() {
       const rect = workspaceEl.getBoundingClientRect();
+      if (state.projectorMode) {
+        const headerOffset = 10;
+        const totalW = state.room.width + 12;
+        const totalH = state.room.height + headerOffset + 12;
+        const zoom = Math.min((rect.width * 0.95) / totalW, (rect.height * 0.95) / totalH);
+        state.view.zoom = zoom;
+        state.view.panX = Math.round((rect.width - state.room.width * zoom) / 2 - state.room.x * zoom);
+        state.view.panY = Math.round((rect.height - (state.room.height - headerOffset) * zoom) / 2 - state.room.y * zoom);
+        updateViewportTransform();
+        return;
+      }
       const padX = 90;
       const padY = 96;
       const scaleX = (rect.width - padX) / state.room.width;
@@ -1974,6 +2265,7 @@
       renderItems();
       renderGroups();
       updateFloatingBar();
+      updateStudentCount();
     }
 
     function renderRoom() {
@@ -1995,7 +2287,7 @@
         const el = document.createElement("div");
         const isSelected = state.selectedIds.has(item.id);
         const isSwapSource = state.swapSourceDeskId === item.id;
-        el.className = `room-item item-${item.type}${isSelected ? " selected" : ""}${isSwapSource ? " swap-source" : ""}${item.type === "desk" && item.label ? " has-student" : ""}`;
+        el.className = `room-item item-${item.type}${isSelected ? " selected" : ""}${isSwapSource ? " swap-source" : ""}${item.type === "desk" && item.label ? " has-student" : ""}${item.type === "door" && item.flipped ? " flipped" : ""}`;
         el.dataset.id = item.id;
         el.style.left = `${item.x}px`;
         el.style.top = `${item.y}px`;
@@ -2024,7 +2316,17 @@
           rotHandle.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`;
           el.appendChild(rotHandle);
 
-          // 8-point resize handles for "Eget objekt" (custom items)
+          // Door flip handle opposite the rotation handle
+          if (item.type === "door") {
+            const flipHandle = document.createElement("div");
+            flipHandle.className = "flip-handle";
+            flipHandle.dataset.flipId = item.id;
+            flipHandle.title = "Spegelvänd dörr";
+            flipHandle.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/></svg>`;
+            el.appendChild(flipHandle);
+          }
+
+          // 8-point resize handles for "Annat" (custom items)
           if (item.type === "custom") {
             ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(dir => {
               const rh = document.createElement("div");
@@ -2032,6 +2334,15 @@
               rh.dataset.resizeItemId = item.id;
               rh.dataset.dir = dir;
               rh.title = "Dra för att ändra storlek";
+              el.appendChild(rh);
+            });
+          } else if (item.type === "whiteboard") {
+            ["e", "w"].forEach(dir => {
+              const rh = document.createElement("div");
+              rh.className = "item-resize-handle";
+              rh.dataset.resizeItemId = item.id;
+              rh.dataset.dir = dir;
+              rh.title = "Dra för att ändra bredd";
               el.appendChild(rh);
             });
           }
@@ -2104,15 +2415,14 @@
           teacher: "Kateder",
           whiteboard: "Whiteboard",
           door: "Dörr",
-          custom: selectedItems[0].label || "Eget objekt"
+          custom: selectedItems[0].label || "Annat"
         };
         floatingLabelEl.textContent = typeNames[selectedItems[0].type] || "1 objekt";
       } else {
         floatingLabelEl.textContent = `${count} valda objekt`;
       }
 
-      const isWallFixtureOnly = selectedItems.every(i => i.type === "whiteboard" || i.type === "door");
-      const step = isWallFixtureOnly ? 45 : 15;
+      const step = 15;
       document.getElementById("rotLeftText").textContent = `-${step}°`;
       document.getElementById("rotRightText").textContent = `+${step}°`;
 
@@ -2295,6 +2605,7 @@
     let interaction = null;
 
     workspaceEl.addEventListener("pointerdown", (e) => {
+      if (state.projectorMode) return;
       if (e.button !== 0) return;
 
       if (e.target.closest(".floating-bar") || e.target.closest(".zoom-controls")) return;
@@ -2339,7 +2650,20 @@
         return;
       }
 
-      // 2b. Custom item ('Eget objekt') resize handle
+      // 2a. Door flip handle
+      const flipHandle = e.target.closest(".flip-handle");
+      if (flipHandle) {
+        e.stopPropagation();
+        state.swapSourceDeskId = null;
+        const item = state.items.find(i => i.id === flipHandle.dataset.flipId);
+        if (!item) return;
+        pushHistory();
+        item.flipped = !item.flipped;
+        renderAll();
+        return;
+      }
+
+      // 2b. Custom item ('Annat') / Whiteboard resize handle
       const itemResizeHandle = e.target.closest(".item-resize-handle");
       if (itemResizeHandle) {
         e.stopPropagation();
@@ -2626,8 +2950,10 @@
 
         if (dir.includes("e")) newW = Math.max(minW, snapVal(localVx, GRID_SIZE));
         if (dir.includes("w")) newW = Math.max(minW, snapVal(-localVx, GRID_SIZE));
-        if (dir.includes("s")) newH = Math.max(minH, snapVal(localVy, GRID_SIZE));
-        if (dir.includes("n")) newH = Math.max(minH, snapVal(-localVy, GRID_SIZE));
+        if (item.type !== "whiteboard") {
+          if (dir.includes("s")) newH = Math.max(minH, snapVal(localVy, GRID_SIZE));
+          if (dir.includes("n")) newH = Math.max(minH, snapVal(-localVy, GRID_SIZE));
+        }
 
         const newAx = dir.includes("w") ? newW / 2 : (dir.includes("e") ? -newW / 2 : 0);
         const newAy = dir.includes("n") ? newH / 2 : (dir.includes("s") ? -newH / 2 : 0);
@@ -2712,6 +3038,7 @@
 
     // Double-click desk to swap names between two desks; double-click again on same desk or custom/teacher item to edit label inline
     workspaceEl.addEventListener("dblclick", (e) => {
+      if (state.projectorMode) return;
       const itemEl = e.target.closest(".room-item");
       if (!itemEl) return;
       const item = state.items.find(i => i.id === itemEl.dataset.id);
@@ -2782,6 +3109,7 @@
 
     // Mouse Wheel Zoom
     workspaceEl.addEventListener("wheel", (e) => {
+      if (state.projectorMode) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.03 : 0.97;
       const nextZoom = Math.max(0.25, Math.min(2.5, state.view.zoom * factor));
@@ -2872,6 +3200,7 @@
         width: spec.width,
         height: spec.height,
         rotation: 0,
+        flipped: false,
         label: spec.label,
         groupId: null,
         z: nextZ()
@@ -2904,6 +3233,9 @@
 
     document.getElementById("closeCustomModalBtn").addEventListener("click", closeCustomModal);
     document.getElementById("cancelCustomBtn").addEventListener("click", closeCustomModal);
+    customItemModalEl.addEventListener("click", (e) => {
+      if (e.target === customItemModalEl) closeCustomModal();
+    });
     document.getElementById("confirmCustomBtn").addEventListener("click", () => {
       const name = customItemNameInputEl.value.trim();
       if (!name) {
@@ -3077,8 +3409,35 @@
     undoBtnEl.addEventListener("click", (e) => { e.currentTarget.blur(); undo(); });
     redoBtnEl.addEventListener("click", (e) => { e.currentTarget.blur(); redo(); });
 
+    // Projector Mode
+    function setProjectorMode(active) {
+      state.projectorMode = Boolean(active);
+      document.body.classList.toggle("projector-mode", state.projectorMode);
+      if (state.projectorMode) {
+        state.selectedIds.clear();
+        state.swapSourceDeskId = null;
+        renderAll();
+      }
+      fitRoomInView();
+    }
+
+    document.getElementById("projectorBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      setProjectorMode(true);
+    });
+
+    document.getElementById("exitProjectorBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      setProjectorMode(false);
+    });
+
     // Global Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
+      if (state.projectorMode) {
+        if (e.key === "Escape") setProjectorMode(false);
+        return;
+      }
+
       const tag = document.activeElement ? document.activeElement.tagName : "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
@@ -3133,7 +3492,10 @@
 
     function updateStudentCount() {
       const names = parseStudentNames();
+      const deskCount = state.items.filter(i => i.type === "desk").length;
       studentCountPillEl.textContent = `${names.length} st`;
+      clearNamesBtnTextEl.textContent = names.length > 0 ? "Töm namn" : "Rensa allt";
+      studentWarningBannerEl.classList.toggle("visible", names.length > deskCount);
     }
 
     studentNamesInputEl.addEventListener("input", () => {
@@ -3141,18 +3503,150 @@
       updateStudentCount();
     });
 
+    document.getElementById("mergeNamesYesBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const lines = state.studentNamesText
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (lines.length === 0) return;
+
+      pushHistory();
+      const merged = [];
+      for (let i = 0; i < lines.length; i += 2) {
+        if (i + 1 < lines.length) {
+          merged.push(`${lines[i]} ${lines[i + 1]}`);
+        } else {
+          merged.push(lines[i]);
+        }
+      }
+      state.studentNamesText = merged.join("\n");
+      studentNamesInputEl.value = state.studentNamesText;
+      updateStudentCount();
+      showToast("Slog ihop namn");
+    });
+
+    // Clear Names or Open "Rensa allt" Modal
+    const clearAllModalEl = document.getElementById("clearAllModal");
+    const clearAllSelectAllEl = document.getElementById("clearAllSelectAll");
+    const clearAllTableBodyEl = document.getElementById("clearAllTableBody");
+
+    function syncClearAllHeaderCheckbox() {
+      const boxes = Array.from(clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]'));
+      const checkedCount = boxes.filter(b => b.checked).length;
+      clearAllSelectAllEl.checked = checkedCount === boxes.length && boxes.length > 0;
+      clearAllSelectAllEl.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+    }
+
+    function openClearAllModal() {
+      clearAllSelectAllEl.checked = false;
+      clearAllSelectAllEl.indeterminate = false;
+      clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+      });
+      clearAllModalEl.classList.add("open");
+    }
+
+    function closeClearAllModal() {
+      clearAllModalEl.classList.remove("open");
+    }
+
+    clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener("change", syncClearAllHeaderCheckbox);
+    });
+
+    clearAllSelectAllEl.addEventListener("change", () => {
+      const checked = clearAllSelectAllEl.checked;
+      clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = checked;
+      });
+      clearAllSelectAllEl.indeterminate = false;
+    });
+
+    document.getElementById("closeClearAllXBtn").addEventListener("click", closeClearAllModal);
+    document.getElementById("cancelClearAllBtn").addEventListener("click", closeClearAllModal);
+    clearAllModalEl.addEventListener("click", (e) => {
+      if (e.target === clearAllModalEl) closeClearAllModal();
+    });
+
+    document.getElementById("confirmClearAllBtn").addEventListener("click", () => {
+      const selectedTargets = Array.from(clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => cb.dataset.clearTarget);
+
+      if (selectedTargets.length === 0) {
+        closeClearAllModal();
+        return;
+      }
+
+      const store = readStorageStore();
+      let storeModified = false;
+
+      if (selectedTargets.includes("classroom")) {
+        pushHistory();
+        state.items = [];
+        state.groups = [];
+        state.selectedIds.clear();
+        state.swapSourceDeskId = null;
+        renderAll();
+      }
+
+      if (selectedTargets.includes("classes")) {
+        store.classes = {};
+        storeModified = true;
+      }
+
+      if (selectedTargets.includes("classrooms")) {
+        store.classrooms = {};
+        storeModified = true;
+      }
+
+      if (selectedTargets.includes("defaultLayout")) {
+        store.defaultLayout = null;
+        storeModified = true;
+      }
+
+      if (selectedTargets.includes("advancedRules")) {
+        pushHistory();
+        state.studentRules = {};
+        state.fillDirection = "";
+        if (fillDirectionSelectEl) fillDirectionSelectEl.value = "";
+        if (store.classes && typeof store.classes === "object") {
+          Object.keys(store.classes).forEach(key => {
+            if (store.classes[key] && typeof store.classes[key] === "object") {
+              store.classes[key].studentRules = {};
+              store.classes[key].fillDirection = "";
+              storeModified = true;
+            }
+          });
+        }
+      }
+
+      if (storeModified) {
+        writeStorageStore(store);
+        renderDropdownLists();
+      }
+
+      closeClearAllModal();
+      showToast("Valda delar rensades");
+    });
+
     document.getElementById("clearNamesBtn").addEventListener("click", (e) => {
       e.currentTarget.blur();
-      pushHistory();
-      state.studentNamesText = "";
-      studentNamesInputEl.value = "";
-      state.swapSourceDeskId = null;
-      state.items.forEach(it => {
-        if (it.type === "desk") it.label = "";
-      });
-      updateStudentCount();
-      renderAll();
-      showToast("Elevlistan och bänknamn rensades");
+      const names = parseStudentNames();
+      if (names.length > 0) {
+        pushHistory();
+        state.studentNamesText = "";
+        studentNamesInputEl.value = "";
+        state.swapSourceDeskId = null;
+        state.items.forEach(it => {
+          if (it.type === "desk") it.label = "";
+        });
+        updateStudentCount();
+        renderAll();
+        showToast("Elevlistan och bänknamn rensades");
+      } else {
+        openClearAllModal();
+      }
     });
 
     // =========================================================================
@@ -3169,8 +3663,7 @@
 
     /**
      * Determines the front wall based on whiteboard + teacher's desk placement.
-     * Left and right are defined from the teacher's perspective looking out at
-     * the classroom with the whiteboard behind them.
+     * Left and right are defined in natural viewer orientation (screen left = left, screen right = right).
      */
     function getClassroomOrientation() {
       const room = state.room;
@@ -3211,32 +3704,38 @@
         ? getRotatedBounds(teachers[0])
         : (whiteboards[0] ? getRotatedBounds(whiteboards[0]) : { cx: roomCx, cy: roomCy });
 
+      const frontRef = whiteboards[0]
+        ? getRotatedBounds(whiteboards[0])
+        : (teachers[0] ? getRotatedBounds(teachers[0]) : { cx: roomCx, cy: roomCy });
+
       return {
         frontWall,
+        frontPos: { x: frontRef.cx, y: frontRef.cy },
         teacherPos: { x: teacherRef.cx, y: teacherRef.cy },
         project(desk) {
           const b = getRotatedBounds(desk);
+          const screenLR = (b.cx - room.x) / Math.max(1, room.width);
           if (frontWall === "top") {
             return {
               frontDepth: (b.cy - room.y) / Math.max(1, room.height),
-              teacherLeftRight: (room.x + room.width - b.cx) / Math.max(1, room.width)
+              leftRight: screenLR
             };
           }
           if (frontWall === "bottom") {
             return {
               frontDepth: (room.y + room.height - b.cy) / Math.max(1, room.height),
-              teacherLeftRight: (b.cx - room.x) / Math.max(1, room.width)
+              leftRight: screenLR
             };
           }
           if (frontWall === "left") {
             return {
               frontDepth: (b.cx - room.x) / Math.max(1, room.width),
-              teacherLeftRight: (b.cy - room.y) / Math.max(1, room.height)
+              leftRight: screenLR
             };
           }
           return {
             frontDepth: (room.x + room.width - b.cx) / Math.max(1, room.width),
-            teacherLeftRight: (room.y + room.height - b.cy) / Math.max(1, room.height)
+            leftRight: screenLR
           };
         }
       };
@@ -3283,8 +3782,8 @@
         projectedMap.set(d.id, p);
         minDepth = Math.min(minDepth, p.frontDepth);
         maxDepth = Math.max(maxDepth, p.frontDepth);
-        minLR = Math.min(minLR, p.teacherLeftRight);
-        maxLR = Math.max(maxLR, p.teacherLeftRight);
+        minLR = Math.min(minLR, p.leftRight);
+        maxLR = Math.max(maxLR, p.leftRight);
       });
 
       const depthSpan = Math.max(0.001, maxDepth - minDepth);
@@ -3298,13 +3797,13 @@
 
       const entries = [...studentToDesk.entries()];
 
-      // Zone preferences based on actual desk coordinate span (front/back rows & teacher-perspective left/right)
+      // Zone preferences based on actual desk coordinate span (front/back rows & natural left/right)
       for (const [name, desk] of entries) {
         const rule = state.studentRules[name];
         if (!rule || !rule.zone) continue;
         const p = projectedMap.get(desk.id);
         const normDepth = (p.frontDepth - minDepth) / depthSpan;
-        const normLR = (p.teacherLeftRight - minLR) / lrSpan;
+        const normLR = (p.leftRight - minLR) / lrSpan;
 
         if (rule.zone === "front") {
           if (normDepth > 0.34) penalty += 35 + Math.round(normDepth * 60);
@@ -3344,8 +3843,7 @@
       return penalty;
     }
 
-    document.getElementById("randomizeBtn").addEventListener("click", (e) => {
-      e.currentTarget.blur();
+    function runRandomizeSeating() {
       const names = parseStudentNames();
       const desks = state.items.filter(i => i.type === "desk");
 
@@ -3363,23 +3861,63 @@
 
       const orientation = getClassroomOrientation();
 
-      // If more desks than students, select the active desks from front to back (breaking ties by closeness to teacher's desk)
+// If more desks than students, select active desks based on chosen fill direction
       let activeDesks = [...desks];
       if (desks.length > names.length) {
-        const sortedByFrontAndTeacher = [...desks].sort((a, b) => {
-          const pa = orientation.project(a);
-          const pb = orientation.project(b);
-          const rowBucketA = Math.round(pa.frontDepth * 14);
-          const rowBucketB = Math.round(pb.frontDepth * 14);
-          if (rowBucketA !== rowBucketB) return rowBucketA - rowBucketB;
+        const fillDir = state.fillDirection;
 
-          const ba = getRotatedBounds(a);
-          const bb = getRotatedBounds(b);
-          const distA = Math.hypot(ba.cx - orientation.teacherPos.x, ba.cy - orientation.teacherPos.y);
-          const distB = Math.hypot(bb.cx - orientation.teacherPos.x, bb.cy - orientation.teacherPos.y);
-          return distA - distB;
-        });
-        activeDesks = sortedByFrontAndTeacher.slice(0, names.length);
+        const dirVectors = {
+          "right": { dx: 1,  dy: 0 },
+          "front": { dx: 0,  dy: -1 },
+          "left":  { dx: -1, dy: 0 },
+          "back":  { dx: 0,  dy: 1 }
+        };
+
+        if (fillDir === "front-right" || fillDir === "front-left" || fillDir === "back-right" || fillDir === "back-left") {
+          const fromBack = fillDir.startsWith("back");
+          const fromRight = fillDir.endsWith("right");
+
+          const sortedCornerRowByRow = [...desks].sort((a, b) => {
+            const ba = getRotatedBounds(a);
+            const bb = getRotatedBounds(b);
+            const rowBucketA = Math.round(ba.cy / 45);
+            const rowBucketB = Math.round(bb.cy / 45);
+            if (rowBucketA !== rowBucketB) {
+              return fromBack ? (rowBucketB - rowBucketA) : (rowBucketA - rowBucketB);
+            }
+            return fromRight ? (bb.cx - ba.cx) : (ba.cx - bb.cx);
+          });
+          activeDesks = sortedCornerRowByRow.slice(0, names.length);
+        } else if (fillDir && dirVectors[fillDir]) {
+          const vec = dirVectors[fillDir];
+          const sortedByDir = [...desks].sort((a, b) => {
+            const ba = getRotatedBounds(a);
+            const bb = getRotatedBounds(b);
+            const projA = ba.cx * vec.dx + ba.cy * vec.dy;
+            const projB = bb.cx * vec.dx + bb.cy * vec.dy;
+            return projB - projA;
+          });
+          activeDesks = sortedByDir.slice(0, names.length);
+        } else {
+          const sortedByFrontAndTeacher = [...desks].sort((a, b) => {
+            const pa = orientation.project(a);
+            const pb = orientation.project(b);
+            const rowBucketA = Math.round(pa.frontDepth * 14);
+            const rowBucketB = Math.round(pb.frontDepth * 14);
+            if (rowBucketA !== rowBucketB) return rowBucketA - rowBucketB;
+
+            const ba = getRotatedBounds(a);
+            const bb = getRotatedBounds(b);
+            const frontDistA = Math.hypot(ba.cx - orientation.frontPos.x, ba.cy - orientation.frontPos.y);
+            const frontDistB = Math.hypot(bb.cx - orientation.frontPos.x, bb.cy - orientation.frontPos.y);
+            if (Math.abs(frontDistA - frontDistB) > 10) return frontDistA - frontDistB;
+
+            const distA = Math.hypot(ba.cx - orientation.teacherPos.x, ba.cy - orientation.teacherPos.y);
+            const distB = Math.hypot(bb.cx - orientation.teacherPos.x, bb.cy - orientation.teacherPos.y);
+            return distA - distB;
+          });
+          activeDesks = sortedByFrontAndTeacher.slice(0, names.length);
+        }
       }
 
       let bestAssignment = null;
@@ -3409,7 +3947,21 @@
 
       renderAll();
       const placedCount = Math.min(names.length, desks.length);
-      showToast(`Placerade ${placedCount} elever på ${desks.length} bänkar`);
+      if (names.length > desks.length) {
+        showToast(`Placerade ${placedCount} elever på ${desks.length} bänkar (${names.length} elever i listan)`, true);
+      } else {
+        showToast(`Placerade ${placedCount} elever på ${desks.length} bänkar`);
+      }
+    }
+
+    document.getElementById("randomizeBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      runRandomizeSeating();
+    });
+
+    document.getElementById("projectorRandomizeBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      runRandomizeSeating();
     });
 
     // Privacy-Gated Advanced Modal
@@ -3418,7 +3970,12 @@
     const rulesTableViewEl = document.getElementById("rulesTableView");
     const rulesTableContainerEl = document.getElementById("rulesTableContainer");
 
+    fillDirectionSelectEl.addEventListener("change", () => {
+      state.fillDirection = fillDirectionSelectEl.value;
+    });
+
     function buildRulesTable() {
+      fillDirectionSelectEl.value = state.fillDirection || "";
       const names = parseStudentNames();
       if (names.length === 0) {
         rulesTableContainerEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;padding:12px 0;">Inga elever finns i elevlistan ännu. Lägg till namn i sidopanelen först.</p>`;
@@ -3504,6 +4061,21 @@
 
     document.getElementById("closeAdvancedBtn").addEventListener("click", closeAdvancedModal);
     document.getElementById("saveAdvancedBtn").addEventListener("click", closeAdvancedModal);
+    advancedModalEl.addEventListener("click", (e) => {
+      if (e.target === advancedModalEl) closeAdvancedModal();
+    });
+
+    document.getElementById("clearAdvancedPageBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      pushHistory();
+      state.studentRules = {};
+      state.fillDirection = "";
+      fillDirectionSelectEl.value = "";
+      if (rulesTableViewEl.style.display !== "none") {
+        buildRulesTable();
+      }
+      showToast("Tömde placeringsregler för klassen");
+    });
 
     // Dated File Naming ({Sal}_{Klass}_{åå-mm-dd})
     function getFormattedDateYYMMDD() {
@@ -3549,7 +4121,8 @@
 
       if (!layoutOnly) {
         state.studentNamesText = typeof parsed.studentNamesText === "string" ? parsed.studentNamesText : "";
-        state.studentRules = parsed.studentRules && typeof parsed.studentRules === "object" ? JSON.parse(JSON.stringify(parsed.studentRules)) : {};
+      state.studentRules = parsed.studentRules && typeof parsed.studentRules === "object" ? JSON.parse(JSON.stringify(parsed.studentRules)) : {};
+        state.fillDirection = typeof parsed.fillDirection === "string" ? parsed.fillDirection : "";
         state.extensions = parsed.extensions && typeof parsed.extensions === "object" ? parsed.extensions : {};
       }
 
@@ -3568,6 +4141,7 @@
       roomNameInputEl.value = state.roomName;
       groupNameInputEl.value = state.groupName;
       studentNamesInputEl.value = state.studentNamesText;
+      if (fillDirectionSelectEl) fillDirectionSelectEl.value = state.fillDirection;
       updateStudentCount();
       renderAll();
       fitRoomInView();
@@ -3613,10 +4187,11 @@
         groups: state.groups.map(g => ({ id: g.id, memberIds: [...g.memberIds] }))
       };
 
-      if (includeStudentsAndRules) {
+     if (includeStudentsAndRules) {
         payload.groupName = state.groupName;
         payload.studentNamesText = state.studentNamesText;
         payload.studentRules = JSON.parse(JSON.stringify(state.studentRules || {}));
+        payload.fillDirection = state.fillDirection || "";
       }
       return payload;
     }
@@ -4068,6 +4643,10 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(roomOriginX, roomOriginY, state.room.width, state.room.height);
 
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = wallThickness;
+      ctx.strokeRect(roomOriginX, roomOriginY, state.room.width, state.room.height);
+
       const sorted = [...state.items].sort((a, b) => (a.z || 1) - (b.z || 1));
       sorted.forEach(item => {
         const relX = roomOriginX + (item.x - state.room.x);
@@ -4136,9 +4715,15 @@
           ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 3]);
           ctx.beginPath();
-          ctx.moveTo(x, y + item.height);
-          ctx.lineTo(x, y + item.height + item.width);
-          ctx.arc(x, y + item.height, item.width, Math.PI / 2, 0, true);
+          if (item.flipped) {
+            ctx.moveTo(x, y + item.height);
+            ctx.lineTo(x, y + item.height + item.width);
+            ctx.arc(x, y + item.height, item.width, Math.PI / 2, 0, true);
+          } else {
+            ctx.moveTo(x + item.width, y + item.height);
+            ctx.lineTo(x + item.width, y + item.height + item.width);
+            ctx.arc(x + item.width, y + item.height, item.width, Math.PI / 2, Math.PI, false);
+          }
           ctx.stroke();
           ctx.restore();
 
@@ -4174,10 +4759,6 @@
         ctx.restore();
       });
 
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = wallThickness;
-      ctx.strokeRect(roomOriginX, roomOriginY, state.room.width, state.room.height);
-
       return canvas;
     }
 
@@ -4198,7 +4779,7 @@
       const sorted = [...state.items].sort((a, b) => (a.z || 1) - (b.z || 1));
       sorted.forEach(item => {
         const el = document.createElement("div");
-        el.className = `room-item item-${item.type}${item.type === "desk" && item.label ? " has-student" : ""}`;
+        el.className = `room-item item-${item.type}${item.type === "desk" && item.label ? " has-student" : ""}${item.type === "door" && item.flipped ? " flipped" : ""}`;
         el.style.left = `${item.x - state.room.x}px`;
         el.style.top = `${item.y - state.room.y}px`;
         el.style.width = `${item.width}px`;
