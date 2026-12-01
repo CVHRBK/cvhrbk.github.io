@@ -1907,7 +1907,7 @@
      */
     const SCHEMA_VERSION = 1;
     const GRID_SIZE = 10;
-    const SNAP_THRESHOLD = 8;
+    const SNAP_THRESHOLD = 5;
     const LINK_THRESHOLD = 14;
     const STORAGE_KEY = "slumpa_bordsplacering_v1";
 
@@ -2435,15 +2435,10 @@
       guidesLayerEl.innerHTML = "";
     }
 
-    function computeSnapAndGuides(movingRect, ignoreIds) {
+      function computeSnapAndGuides(movingRect, ignoreIds) {
       let dx = 0;
       let dy = 0;
       const guides = [];
-
-      const gridDx = snapVal(movingRect.left, GRID_SIZE) - movingRect.left;
-      const gridDy = snapVal(movingRect.top, GRID_SIZE) - movingRect.top;
-      if (Math.abs(gridDx) <= 5) dx = gridDx;
-      if (Math.abs(gridDy) <= 5) dy = gridDy;
 
       const targetsX = [state.room.x + state.room.width / 2];
       const targetsY = [state.room.y + state.room.height / 2];
@@ -2451,45 +2446,31 @@
       state.items.forEach(other => {
         if (ignoreIds.has(other.id)) return;
         const b = getRotatedBounds(other);
-        targetsX.push(b.left, b.cx, b.right);
-        targetsY.push(b.top, b.cy, b.bottom);
+        targetsX.push(b.cx);
+        targetsY.push(b.cy);
       });
 
-      const myXPoints = [
-        { val: movingRect.left + dx },
-        { val: movingRect.cx + dx },
-        { val: movingRect.right + dx }
-      ];
-
+      const myCx = movingRect.cx;
       let bestXDist = SNAP_THRESHOLD + 1;
       let snappedXLine = null;
-      for (const mp of myXPoints) {
-        for (const tx of targetsX) {
-          const diff = tx - mp.val;
-          if (Math.abs(diff) < bestXDist) {
-            bestXDist = Math.abs(diff);
-            dx += diff;
-            snappedXLine = tx;
-          }
+      for (const tx of targetsX) {
+        const diff = tx - myCx;
+        if (Math.abs(diff) < bestXDist) {
+          bestXDist = Math.abs(diff);
+          dx = diff;
+          snappedXLine = tx;
         }
       }
 
-      const myYPoints = [
-        { val: movingRect.top + dy },
-        { val: movingRect.cy + dy },
-        { val: movingRect.bottom + dy }
-      ];
-
+      const myCy = movingRect.cy;
       let bestYDist = SNAP_THRESHOLD + 1;
       let snappedYLine = null;
-      for (const mp of myYPoints) {
-        for (const ty of targetsY) {
-          const diff = ty - mp.val;
-          if (Math.abs(diff) < bestYDist) {
-            bestYDist = Math.abs(diff);
-            dy += diff;
-            snappedYLine = ty;
-          }
+      for (const ty of targetsY) {
+        const diff = ty - myCy;
+        if (Math.abs(diff) < bestYDist) {
+          bestYDist = Math.abs(diff);
+          dy = diff;
+          snappedYLine = ty;
         }
       }
 
