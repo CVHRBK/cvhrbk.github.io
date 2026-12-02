@@ -601,8 +601,12 @@
       outline-offset: 2px;
     }
 
-    .room-item.swap-source {
-      outline: 2.5px dashed var(--accent);
+    .room-item.swap-source,
+    .item-desk.swap-source,
+    .item-desk.has-student.swap-source {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      outline: 2px solid #dc2626 !important;
       outline-offset: 2px;
     }
 
@@ -1442,15 +1446,6 @@
         <span>Gör om</span>
       </button>
 
-      <button id="projectorBtn" class="btn" type="button" title="Projektorläge">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-          <line x1="8" y1="21" x2="16" y2="21"></line>
-          <line x1="12" y1="17" x2="12" y2="21"></line>
-        </svg>
-        <span>Projektor</span>
-      </button>
-
       <button id="helpBtn" class="btn" type="button" title="Hjälp &amp; snabbguide">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
@@ -1460,6 +1455,15 @@
         <span>Hjälp</span>
       </button>
       <div class="divider-v"></div>
+
+      <button id="projectorBtn" class="btn" type="button" title="Projektorläge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>Projektor</span>
+      </button>
 
       <button id="printBtn" class="btn" title="Skriv ut klassrummet på en sida">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1490,7 +1494,7 @@
         <div class="palette-grid">
           <button class="palette-btn" data-add="desk" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+              <rect x="3" y="6" width="16" height="12" rx="2"></rect>
             </svg>
             <span>Elevbänk</span>
           </button>
@@ -1516,17 +1520,14 @@
 
           <button class="palette-btn" data-add="whiteboard" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="12" rx="2"></rect>
-              <path d="M8 20h8"></path>
-              <path d="M12 16v4"></path>
+              <rect x="2" y="8" width="20" height="10" rx="2"></rect>
             </svg>
             <span>Tavla</span>
           </button>
 
           <button class="palette-btn" data-add="door" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 20V4h11v16"></path>
-              <path d="M16 4c3 3 4 7 4 12h-4"></path>
             </svg>
             <span>Dörr</span>
           </button>
@@ -1908,7 +1909,7 @@
     const SCHEMA_VERSION = 1;
     const GRID_SIZE = 10;
     const SNAP_THRESHOLD = 5;
-    const LINK_THRESHOLD = 14;
+    const LINK_THRESHOLD = 5;
     const STORAGE_KEY = "slumpa_bordsplacering_v1";
 
     const ITEM_DEFAULTS = {
@@ -1969,43 +1970,52 @@
       items: [
         { id: "item_1", type: "whiteboard", x: 280, y: 10, z: 31 },
         { id: "item_2", type: "teacher", x: 50, y: 90, z: 150 },
-        { id: "item_4", type: "desk", x: 50, y: 215, groupId: "grp_3", z: 114 },
-        { id: "item_5", type: "desk", x: 133, y: 215, groupId: "grp_3", z: 115 },
-        { id: "item_6", type: "desk", x: 50, y: 270, groupId: "grp_3", z: 116 },
-        { id: "item_7", type: "desk", x: 133, y: 270, groupId: "grp_3", z: 117 },
-        { id: "item_9", type: "desk", x: 320, y: 215, groupId: "grp_8", z: 118 },
-        { id: "item_10", type: "desk", x: 403, y: 215, groupId: "grp_8", z: 119 },
-        { id: "item_11", type: "desk", x: 320, y: 270, groupId: "grp_8", z: 120 },
-        { id: "item_12", type: "desk", x: 403, y: 270, groupId: "grp_8", z: 121 },
-        { id: "item_14", type: "desk", x: 570, y: 215, groupId: "grp_13", z: 122 },
-        { id: "item_15", type: "desk", x: 653, y: 215, groupId: "grp_13", z: 123 },
-        { id: "item_16", type: "desk", x: 570, y: 270, groupId: "grp_13", z: 124 },
-        { id: "item_17", type: "desk", x: 653, y: 270, groupId: "grp_13", z: 125 },
         { id: "item_18", type: "door", x: 760, y: 110, rotation: 90, z: 60 },
-        { id: "item_20", type: "desk", x: 50, y: 385, groupId: "grp_19", z: 126 },
-        { id: "item_21", type: "desk", x: 130, y: 385, groupId: "grp_19", z: 127 },
-        { id: "item_22", type: "desk", x: 50, y: 440, groupId: "grp_19", z: 128 },
-        { id: "item_23", type: "desk", x: 130, y: 440, groupId: "grp_19", z: 129 },
-        { id: "item_25", type: "desk", x: 320, y: 385, groupId: "grp_24", z: 130 },
-        { id: "item_26", type: "desk", x: 403, y: 385, groupId: "grp_24", z: 131 },
-        { id: "item_27", type: "desk", x: 320, y: 440, groupId: "grp_24", z: 132 },
-        { id: "item_28", type: "desk", x: 403, y: 440, groupId: "grp_24", z: 133 },
-        { id: "item_30", type: "desk", x: 570, y: 385, groupId: "grp_29", z: 134 },
-        { id: "item_31", type: "desk", x: 653, y: 385, groupId: "grp_29", z: 135 },
-        { id: "item_32", type: "desk", x: 570, y: 440, groupId: "grp_29", z: 136 },
-        { id: "item_33", type: "desk", x: 653, y: 440, groupId: "grp_29", z: 137 },
-        { id: "item_35", type: "desk", x: 50, y: 555, groupId: "grp_34", z: 138 },
-        { id: "item_36", type: "desk", x: 133, y: 555, groupId: "grp_34", z: 139 },
-        { id: "item_37", type: "desk", x: 50, y: 610, groupId: "grp_34", z: 140 },
-        { id: "item_38", type: "desk", x: 133, y: 610, groupId: "grp_34", z: 141 },
-        { id: "item_40", type: "desk", x: 320, y: 555, groupId: "grp_39", z: 142 },
-        { id: "item_41", type: "desk", x: 403, y: 555, groupId: "grp_39", z: 143 },
-        { id: "item_42", type: "desk", x: 320, y: 610, groupId: "grp_39", z: 144 },
-        { id: "item_43", type: "desk", x: 403, y: 610, groupId: "grp_39", z: 145 },
-        { id: "item_45", type: "desk", x: 570, y: 555, groupId: "grp_44", z: 146 },
-        { id: "item_46", type: "desk", x: 653, y: 555, groupId: "grp_44", z: 147 },
-        { id: "item_47", type: "desk", x: 570, y: 610, groupId: "grp_44", z: 148 },
-        { id: "item_48", type: "desk", x: 653, y: 610, groupId: "grp_44", z: 149 }
+
+        { id: "item_4", type: "desk", x: 50, y: 216, groupId: "grp_3", z: 114 },
+        { id: "item_5", type: "desk", x: 134, y: 216, groupId: "grp_3", z: 115 },
+        { id: "item_6", type: "desk", x: 50, y: 272, groupId: "grp_3", z: 116 },
+        { id: "item_7", type: "desk", x: 134, y: 272, groupId: "grp_3", z: 117 },
+
+        { id: "item_9", type: "desk", x: 320, y: 216, groupId: "grp_8", z: 118 },
+        { id: "item_10", type: "desk", x: 404, y: 216, groupId: "grp_8", z: 119 },
+        { id: "item_11", type: "desk", x: 320, y: 272, groupId: "grp_8", z: 120 },
+        { id: "item_12", type: "desk", x: 404, y: 272, groupId: "grp_8", z: 121 },
+
+        { id: "item_14", type: "desk", x: 570, y: 216, groupId: "grp_13", z: 122 },
+        { id: "item_15", type: "desk", x: 654, y: 216, groupId: "grp_13", z: 123 },
+        { id: "item_16", type: "desk", x: 570, y: 272, groupId: "grp_13", z: 124 },
+        { id: "item_17", type: "desk", x: 654, y: 272, groupId: "grp_13", z: 125 },
+
+        { id: "item_20", type: "desk", x: 50, y: 386, groupId: "grp_19", z: 126 },
+        { id: "item_21", type: "desk", x: 134, y: 386, groupId: "grp_19", z: 127 },
+        { id: "item_22", type: "desk", x: 50, y: 442, groupId: "grp_19", z: 128 },
+        { id: "item_23", type: "desk", x: 134, y: 442, groupId: "grp_19", z: 129 },
+
+        { id: "item_25", type: "desk", x: 320, y: 386, groupId: "grp_24", z: 130 },
+        { id: "item_26", type: "desk", x: 404, y: 386, groupId: "grp_24", z: 131 },
+        { id: "item_27", type: "desk", x: 320, y: 442, groupId: "grp_24", z: 132 },
+        { id: "item_28", type: "desk", x: 404, y: 442, groupId: "grp_24", z: 133 },
+
+        { id: "item_30", type: "desk", x: 570, y: 386, groupId: "grp_29", z: 134 },
+        { id: "item_31", type: "desk", x: 654, y: 386, groupId: "grp_29", z: 135 },
+        { id: "item_32", type: "desk", x: 570, y: 442, groupId: "grp_29", z: 136 },
+        { id: "item_33", type: "desk", x: 654, y: 442, groupId: "grp_29", z: 137 },
+
+        { id: "item_35", type: "desk", x: 50, y: 556, groupId: "grp_34", z: 138 },
+        { id: "item_36", type: "desk", x: 134, y: 556, groupId: "grp_34", z: 139 },
+        { id: "item_37", type: "desk", x: 50, y: 612, groupId: "grp_34", z: 140 },
+        { id: "item_38", type: "desk", x: 134, y: 612, groupId: "grp_34", z: 141 },
+
+        { id: "item_40", type: "desk", x: 320, y: 556, groupId: "grp_39", z: 142 },
+        { id: "item_41", type: "desk", x: 404, y: 556, groupId: "grp_39", z: 143 },
+        { id: "item_42", type: "desk", x: 320, y: 612, groupId: "grp_39", z: 144 },
+        { id: "item_43", type: "desk", x: 404, y: 612, groupId: "grp_39", z: 145 },
+
+        { id: "item_45", type: "desk", x: 570, y: 556, groupId: "grp_44", z: 146 },
+        { id: "item_46", type: "desk", x: 654, y: 556, groupId: "grp_44", z: 147 },
+        { id: "item_47", type: "desk", x: 570, y: 612, groupId: "grp_44", z: 148 },
+        { id: "item_48", type: "desk", x: 654, y: 612, groupId: "grp_44", z: 149 }
       ],
       groups: [
         { id: "grp_3", memberIds: ["item_4", "item_5", "item_6", "item_7"] },
@@ -2474,8 +2484,50 @@
         }
       }
 
-      if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
+if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (snappedYLine !== null) guides.push({ type: "h", pos: snappedYLine });
+
+      // Magnetic 4 px edge-to-edge attachment when dragging desks
+      const movingDesks = state.items.filter(i => ignoreIds.has(i.id) && i.type === "desk");
+      if (movingDesks.length > 0) {
+        const MAG_DIST = 4;
+        let magDx = null;
+        let magDy = null;
+
+        state.items.forEach(other => {
+          if (ignoreIds.has(other.id) || other.type !== "desk") return;
+          const b = getRotatedBounds(other);
+
+          // Horizontal edge-to-edge snap (requires vertical overlap)
+          const overlapY = Math.min(movingRect.bottom + dy, b.bottom) - Math.max(movingRect.top + dy, b.top);
+          if (overlapY > 8) {
+            const leftToRight = b.right - (movingRect.left + dx);
+            const rightToLeft = b.left - (movingRect.right + dx);
+            if (Math.abs(leftToRight) <= MAG_DIST && (magDx === null || Math.abs(leftToRight) < Math.abs(magDx))) {
+              magDx = leftToRight;
+            }
+            if (Math.abs(rightToLeft) <= MAG_DIST && (magDx === null || Math.abs(rightToLeft) < Math.abs(magDx))) {
+              magDx = rightToLeft;
+            }
+          }
+
+          // Vertical edge-to-edge snap (requires horizontal overlap)
+          const overlapX = Math.min(movingRect.right + dx, b.right) - Math.max(movingRect.left + dx, b.left);
+          if (overlapX > 8) {
+            const topToBottom = b.bottom - (movingRect.top + dy);
+            const bottomToTop = b.top - (movingRect.bottom + dy);
+            if (Math.abs(topToBottom) <= MAG_DIST && (magDy === null || Math.abs(topToBottom) < Math.abs(magDy))) {
+              magDy = topToBottom;
+            }
+            if (Math.abs(bottomToTop) <= MAG_DIST && (magDy === null || Math.abs(bottomToTop) < Math.abs(magDy))) {
+              magDy = bottomToTop;
+            }
+          }
+        });
+
+        if (magDx !== null) dx += magDx;
+        if (magDy !== null) dy += magDy;
+      }
 
       const finalLeft = movingRect.left + dx;
       const finalRight = movingRect.right + dx;
@@ -2584,6 +2636,7 @@
 
     // Pointer Interaction State Machine
     let interaction = null;
+    let lastDeskClick = { id: null, time: 0 };
 
     workspaceEl.addEventListener("pointerdown", (e) => {
       if (state.projectorMode) return;
@@ -2723,7 +2776,7 @@
         return;
       }
 
-      // 4. Individual item click / drag (supports multi-item & multi-group selection drag, plus unclipping single desk)
+      // 4. Individual item click / drag (supports double-click red highlight & single-click swap)
       const itemEl = e.target.closest(".room-item");
       if (itemEl) {
         e.stopPropagation();
@@ -2731,8 +2784,51 @@
         const item = state.items.find(i => i.id === itemId);
         if (!item) return;
 
-        if (state.swapSourceDeskId && state.swapSourceDeskId !== itemId) {
+        const now = Date.now();
+        const isDoubleClick = lastDeskClick.id === itemId && (now - lastDeskClick.time) < 400;
+        lastDeskClick = { id: itemId, time: now };
+
+        // Double-click on a desk -> highlight light red for swapping (or edit text if already highlighted)
+        if (item.type === "desk" && isDoubleClick && !e.shiftKey) {
+          lastDeskClick = { id: null, time: 0 };
+          if (state.swapSourceDeskId !== item.id) {
+            state.swapSourceDeskId = item.id;
+            state.selectedIds.clear();
+            renderAll();
+            showToast(
+              item.label
+                ? `Valde ${item.label} — klicka på en annan bänk för att byta plats`
+                : "Bänk vald — klicka på en annan bänk för att byta plats"
+            );
+            return;
+          } else {
+            state.swapSourceDeskId = null;
+            renderAll();
+            openInlineItemEditor(item);
+            return;
+          }
+        }
+
+        // Single-click when a desk is already highlighted red -> swap names or deselect
+        if (state.swapSourceDeskId) {
+          const sourceDesk = state.items.find(i => i.id === state.swapSourceDeskId);
           state.swapSourceDeskId = null;
+
+          if (sourceDesk && sourceDesk.id !== item.id && item.type === "desk") {
+            lastDeskClick = { id: null, time: 0 };
+            pushHistory();
+            const tmpLabel = sourceDesk.label || "";
+            sourceDesk.label = item.label || "";
+            item.label = tmpLabel;
+            state.selectedIds.clear();
+            state.selectedIds.add(item.id);
+            renderAll();
+            showToast("Bytte plats på eleverna");
+            return;
+          }
+
+          renderAll();
+          if (sourceDesk && sourceDesk.id === item.id) return;
         }
 
         if (e.shiftKey) {
@@ -3017,49 +3113,8 @@
       }
     });
 
-    // Double-click desk to swap names between two desks; double-click again on same desk or custom/teacher item to edit label inline
-    workspaceEl.addEventListener("dblclick", (e) => {
-      if (state.projectorMode) return;
-      const itemEl = e.target.closest(".room-item");
-      if (!itemEl) return;
-      const item = state.items.find(i => i.id === itemEl.dataset.id);
-      if (!item || (item.type !== "desk" && item.type !== "custom" && item.type !== "teacher")) return;
-
-      if (item.type === "desk") {
-        if (!state.swapSourceDeskId) {
-          state.swapSourceDeskId = item.id;
-          state.selectedIds.clear();
-          state.selectedIds.add(item.id);
-          renderAll();
-          showToast(
-            item.label
-              ? `Valde ${item.label} — dubbelklicka på en annan bänk för att byta plats`
-              : "Bänk vald — dubbelklicka på en annan bänk för att byta plats"
-          );
-          return;
-        }
-
-        if (state.swapSourceDeskId !== item.id) {
-          const firstDesk = state.items.find(i => i.id === state.swapSourceDeskId);
-          state.swapSourceDeskId = null;
-          if (firstDesk && firstDesk.type === "desk") {
-            pushHistory();
-            const tmpLabel = firstDesk.label || "";
-            firstDesk.label = item.label || "";
-            item.label = tmpLabel;
-            state.selectedIds.clear();
-            state.selectedIds.add(item.id);
-            renderAll();
-            showToast("Bytte plats på bänkarna");
-            return;
-          }
-        }
-
-        // Double-clicked the exact same desk a second time -> fall through to inline text edit
-        state.swapSourceDeskId = null;
-        renderAll();
-      }
-
+    // Double-click desk to mark light red for swapping; single-click another desk to swap names (double-click same desk again to edit text)
+    function openInlineItemEditor(item) {
       const freshItemEl = itemsLayerEl.querySelector(`.room-item[data-id="${item.id}"]`);
       const labelSpan = freshItemEl ? freshItemEl.querySelector(".item-label") : null;
       if (!labelSpan) return;
@@ -3086,6 +3141,16 @@
           renderAll();
         }
       });
+    }
+
+    // Double-click teacher or custom item to edit label inline
+    workspaceEl.addEventListener("dblclick", (e) => {
+      if (state.projectorMode) return;
+      const itemEl = e.target.closest(".room-item");
+      if (!itemEl) return;
+      const item = state.items.find(i => i.id === itemEl.dataset.id);
+      if (!item || (item.type !== "custom" && item.type !== "teacher")) return;
+      openInlineItemEditor(item);
     });
 
     // Mouse Wheel Zoom
@@ -3133,9 +3198,9 @@
         const grpId = nextId("grp");
         const offsets = [
           { dx: 0, dy: 0 },
-          { dx: 80, dy: 0 },
-          { dx: 0, dy: 60 },
-          { dx: 80, dy: 60 }
+          { dx: 84, dy: 0 },
+          { dx: 0, dy: 56 },
+          { dx: 84, dy: 56 }
         ];
         const memberIds = [];
         offsets.forEach(off => {
@@ -3788,12 +3853,24 @@
 
         if (rule.zone === "front") {
           if (normDepth > 0.34) penalty += 35 + Math.round(normDepth * 60);
+        } else if (rule.zone === "front-edge") {
+          // Only the single front-most row of desks (within 4% of the front-most desk)
+          if (normDepth > 0.04) penalty += 500 + Math.round(normDepth * 800);
         } else if (rule.zone === "back") {
           if (normDepth < 0.66) penalty += 35 + Math.round((1 - normDepth) * 60);
+        } else if (rule.zone === "back-edge") {
+          // Only the single back-most row of desks (within 4% of the back-most desk)
+          if (normDepth < 0.96) penalty += 500 + Math.round((1 - normDepth) * 800);
         } else if (rule.zone === "left") {
           if (normLR > 0.45) penalty += 35 + Math.round(normLR * 50);
+        } else if (rule.zone === "left-wall") {
+          // Only the single outermost column against the left wall (within 4% of the leftmost desk)
+          if (normLR > 0.04) penalty += 500 + Math.round(normLR * 800);
         } else if (rule.zone === "right") {
           if (normLR < 0.55) penalty += 35 + Math.round((1 - normLR) * 50);
+        } else if (rule.zone === "right-wall") {
+          // Only the single outermost column against the right wall (within 4% of the rightmost desk)
+          if (normLR < 0.96) penalty += 500 + Math.round((1 - normLR) * 800);
         }
       }
 
@@ -3987,9 +4064,13 @@
               <select class="rule-select" data-student="${escapeAttr(name)}" data-field="zone">
                 <option value="" ${!rule.zone ? "selected" : ""}>Valfri</option>
                 <option value="front" ${rule.zone === "front" ? "selected" : ""}>Fram</option>
+                <option value="front-edge" ${rule.zone === "front-edge" ? "selected" : ""}>Längst fram</option>
                 <option value="back" ${rule.zone === "back" ? "selected" : ""}>Bak</option>
-                <option value="left" ${rule.zone === "left" ? "selected" : ""}>Vänster</option>
+                <option value="back-edge" ${rule.zone === "back-edge" ? "selected" : ""}>Längst bak</option>
                 <option value="right" ${rule.zone === "right" ? "selected" : ""}>Höger</option>
+                <option value="right-wall" ${rule.zone === "right-wall" ? "selected" : ""}>Höger vägg</option>
+                <option value="left" ${rule.zone === "left" ? "selected" : ""}>Vänster</option>
+                <option value="left-wall" ${rule.zone === "left-wall" ? "selected" : ""}>Vänster vägg</option>
               </select>
             </td>
           </tr>
