@@ -633,6 +633,30 @@
       line-height: 1.2;
       max-height: 100%;
       overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .desk-lock-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: var(--accent);
+      opacity: 0.9;
+    }
+
+    .desk-lock-icon.unlocked {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .desk-lock-icon:hover {
+      opacity: 1;
+      color: var(--accent-hover);
     }
 
     .item-teacher {
@@ -1260,11 +1284,11 @@
     }
 
     .rule-input {
-      width: 74px;
+      width: 58px;
     }
 
     .rule-select {
-      width: 120px;
+      width: 110px;
     }
 
     .text-input-full {
@@ -1365,7 +1389,8 @@
       .print-room-box .flip-handle,
       .print-room-box .item-resize-handle,
       .print-room-box .group-chrome,
-      .print-room-box .wall-handle {
+      .print-room-box .wall-handle,
+      .print-room-box .desk-lock-icon {
         display: none !important;
       }
     }
@@ -1637,6 +1662,10 @@
           </svg>
           <span>Avgruppera</span>
         </button>
+        <button id="lockSelBtn" class="tool-btn" type="button" style="display:none" title="Lås / lås upp elev på bänk">
+          <span id="lockSelIcon" style="display:inline-flex;align-items:center;"></span>
+          <span id="lockSelText">Lås</span>
+        </button>
         <div class="divider-v"></div>
         <button id="deleteSelBtn" class="tool-btn danger" type="button" title="Ta bort (Delete)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1730,7 +1759,7 @@
         <div id="rulesTableView" style="display:none;">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
             <label for="fillDirectionSelect" style="font-size:12px;font-weight:600;color:var(--text-main);">Fyll bänkar från:</label>
-            <select id="fillDirectionSelect" class="rule-select" style="width:auto;min-width:118px;">
+            <select id="fillDirectionSelect" class="rule-select" style="width:auto;min-width:100px;">
               <option value="">Automatiskt</option>
               <option value="right">Höger</option>
               <option value="front-right">Höger fram</option>
@@ -1743,7 +1772,7 @@
             </select>
           </div>
           <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-            Ange samma siffra i <strong>Tillsammans #</strong> för elever som ska sitta bredvid varandra, eller samma siffra i <strong>Åtskilda #</strong> för elever som ska hållas åtskilda.
+            Ange samma siffra i <strong>Tillsammans #</strong> för elever som ska sitta bredvid varandra, eller i <strong>Åtskilda #</strong> för elever som ska hållas åtskilda. Du kan välja var i salen de ska slumpas och låsa enskilda elever till den bänk de har nu.
           </p>
           <div id="rulesTableContainer"></div>
         </div>
@@ -1920,6 +1949,9 @@
       custom: { width: 110, height: 56, label: "Objekt" }
     };
 
+    const LOCKED_ICON_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF1111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+    const UNLOCKED_ICON_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`;
+
     function hydrateItem(raw, defaults = ITEM_DEFAULTS) {
       const def = defaults[raw.type] || ITEM_DEFAULTS[raw.type] || { width: 84, height: 56, label: "" };
       return {
@@ -1932,6 +1964,7 @@
         rotation: raw.rotation !== undefined ? raw.rotation : 0,
         flipped: Boolean(raw.flipped),
         label: raw.label !== undefined ? raw.label : (def.label || ""),
+        lockState: raw.lockState || null, // null | "locked" | "unlocked"
         groupId: raw.groupId !== undefined ? raw.groupId : null,
         z: raw.z !== undefined ? raw.z : 10
       };
@@ -1950,6 +1983,7 @@
       if (item.rotation) out.rotation = item.rotation;
       if (item.flipped) out.flipped = true;
       if (item.label !== (def.label || "")) out.label = item.label;
+      if (item.lockState) out.lockState = item.lockState;
       if (item.groupId) out.groupId = item.groupId;
       if (item.z !== undefined) out.z = item.z;
       return out;
@@ -1972,12 +2006,12 @@
         { id: "item_2", type: "teacher", x: 50, y: 90, z: 150 },
         { id: "item_18", type: "door", x: 760, y: 110, rotation: 90, z: 60 },
 
-        { id: "item_4", type: "desk", x: 50, y: 216, groupId: "grp_3", z: 114 },
+        { id: "item_4", type: "desk", x: 50,  y: 216, groupId: "grp_3", z: 114 },
         { id: "item_5", type: "desk", x: 134, y: 216, groupId: "grp_3", z: 115 },
-        { id: "item_6", type: "desk", x: 50, y: 272, groupId: "grp_3", z: 116 },
+        { id: "item_6", type: "desk", x: 50,  y: 272, groupId: "grp_3", z: 116 },
         { id: "item_7", type: "desk", x: 134, y: 272, groupId: "grp_3", z: 117 },
 
-        { id: "item_9", type: "desk", x: 320, y: 216, groupId: "grp_8", z: 118 },
+        { id: "item_9", type: "desk", x: 320,  y: 216, groupId: "grp_8", z: 118 },
         { id: "item_10", type: "desk", x: 404, y: 216, groupId: "grp_8", z: 119 },
         { id: "item_11", type: "desk", x: 320, y: 272, groupId: "grp_8", z: 120 },
         { id: "item_12", type: "desk", x: 404, y: 272, groupId: "grp_8", z: 121 },
@@ -1987,9 +2021,9 @@
         { id: "item_16", type: "desk", x: 570, y: 272, groupId: "grp_13", z: 124 },
         { id: "item_17", type: "desk", x: 654, y: 272, groupId: "grp_13", z: 125 },
 
-        { id: "item_20", type: "desk", x: 50, y: 386, groupId: "grp_19", z: 126 },
+        { id: "item_20", type: "desk", x: 50,  y: 386, groupId: "grp_19", z: 126 },
         { id: "item_21", type: "desk", x: 134, y: 386, groupId: "grp_19", z: 127 },
-        { id: "item_22", type: "desk", x: 50, y: 442, groupId: "grp_19", z: 128 },
+        { id: "item_22", type: "desk", x: 50,  y: 442, groupId: "grp_19", z: 128 },
         { id: "item_23", type: "desk", x: 134, y: 442, groupId: "grp_19", z: 129 },
 
         { id: "item_25", type: "desk", x: 320, y: 386, groupId: "grp_24", z: 130 },
@@ -2002,9 +2036,9 @@
         { id: "item_32", type: "desk", x: 570, y: 442, groupId: "grp_29", z: 136 },
         { id: "item_33", type: "desk", x: 654, y: 442, groupId: "grp_29", z: 137 },
 
-        { id: "item_35", type: "desk", x: 50, y: 556, groupId: "grp_34", z: 138 },
+        { id: "item_35", type: "desk", x: 50,  y: 556, groupId: "grp_34", z: 138 },
         { id: "item_36", type: "desk", x: 134, y: 556, groupId: "grp_34", z: 139 },
-        { id: "item_37", type: "desk", x: 50, y: 612, groupId: "grp_34", z: 140 },
+        { id: "item_37", type: "desk", x: 50,  y: 612, groupId: "grp_34", z: 140 },
         { id: "item_38", type: "desk", x: 134, y: 612, groupId: "grp_34", z: 141 },
 
         { id: "item_40", type: "desk", x: 320, y: 556, groupId: "grp_39", z: 142 },
@@ -2045,6 +2079,7 @@
       projectorMode: false,
       selectedIds: new Set(),
       swapSourceDeskId: null,
+      showDeskLockOption: false,
       clipboard: null,
       pasteCount: 0,
       idCounter: 60,
@@ -2166,11 +2201,11 @@
       state.fillDirection = data.fillDirection || "";
       state.selectedIds.clear();
       state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
       roomNameInputEl.value = state.roomName;
       groupNameInputEl.value = state.groupName;
       studentNamesInputEl.value = state.studentNamesText;
       if (fillDirectionSelectEl) fillDirectionSelectEl.value = state.fillDirection;
-      if (fillRowByRowCheckboxEl) fillRowByRowCheckboxEl.checked = state.fillRowByRow;
       updateStudentCount();
       renderAll();
     }
@@ -2314,7 +2349,15 @@
 
         const labelSpan = document.createElement("span");
         labelSpan.className = "item-label";
-        labelSpan.textContent = item.label || "";
+
+        if (item.type === "desk" && !item.label) {
+          item.lockState = null;
+        }
+
+        const nameText = document.createElement("span");
+        nameText.textContent = item.label || "";
+        labelSpan.appendChild(nameText);
+
         el.appendChild(labelSpan);
 
         // Single-item rotation handle when selected alone
@@ -2403,8 +2446,46 @@
     }
 
     function updateFloatingBar() {
+      const lockBtn = document.getElementById("lockSelBtn");
+      const lockIconEl = document.getElementById("lockSelIcon");
+      const lockTextEl = document.getElementById("lockSelText");
+
+      if (state.swapSourceDeskId && state.selectedIds.size === 0) {
+        const swapDesk = state.items.find(i => i.id === state.swapSourceDeskId);
+        if (!swapDesk) {
+          state.swapSourceDeskId = null;
+          state.showDeskLockOption = false;
+          floatingBarEl.classList.remove("visible");
+          return;
+        }
+        floatingBarEl.classList.add("visible");
+        floatingLabelEl.textContent = swapDesk.label ? swapDesk.label : "Elevbänk";
+
+        const step = 15;
+        document.getElementById("rotLeftText").textContent = `-${step}°`;
+        document.getElementById("rotRightText").textContent = `+${step}°`;
+
+        const ungroupBtn = document.getElementById("ungroupSelBtn");
+        ungroupBtn.style.display = swapDesk.groupId ? "inline-flex" : "none";
+
+        if (state.showDeskLockOption && swapDesk.label) {
+          lockBtn.style.display = "inline-flex";
+          if (swapDesk.lockState === "locked") {
+            lockIconEl.innerHTML = UNLOCKED_ICON_SVG;
+            lockTextEl.textContent = "Lås upp";
+          } else {
+            lockIconEl.innerHTML = LOCKED_ICON_SVG;
+            lockTextEl.textContent = "Lås";
+          }
+        } else {
+          lockBtn.style.display = "none";
+        }
+        return;
+      }
+
       const count = state.selectedIds.size;
       if (count === 0) {
+        state.showDeskLockOption = false;
         floatingBarEl.classList.remove("visible");
         return;
       }
@@ -2438,6 +2519,31 @@
 
       const ungroupBtn = document.getElementById("ungroupSelBtn");
       ungroupBtn.style.display = groupIds.size > 0 ? "inline-flex" : "none";
+
+      if (
+        state.showDeskLockOption &&
+        count === 1 &&
+        selectedItems[0] &&
+        selectedItems[0].type === "desk" &&
+        selectedItems[0].label
+      ) {
+        lockBtn.style.display = "inline-flex";
+        if (selectedItems[0].lockState === "locked") {
+          lockIconEl.innerHTML = UNLOCKED_ICON_SVG;
+          lockTextEl.textContent = "Lås upp";
+        } else {
+          lockIconEl.innerHTML = LOCKED_ICON_SVG;
+          lockTextEl.textContent = "Lås";
+        }
+      } else {
+        lockBtn.style.display = "none";
+      }
+    }
+
+    function getActionTargetIds() {
+      if (state.selectedIds.size > 0) return [...state.selectedIds];
+      if (state.swapSourceDeskId) return [state.swapSourceDeskId];
+      return [];
     }
 
     // Alignment Guides & Snapping
@@ -2651,6 +2757,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (wallHandle) {
         e.stopPropagation();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         pushHistory();
         interaction = {
           mode: "resizeRoom",
@@ -2667,6 +2774,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (rotHandle) {
         e.stopPropagation();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         const item = state.items.find(i => i.id === rotHandle.dataset.rotateId);
         if (!item) return;
         pushHistory();
@@ -2689,6 +2797,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (flipHandle) {
         e.stopPropagation();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         const item = state.items.find(i => i.id === flipHandle.dataset.flipId);
         if (!item) return;
         pushHistory();
@@ -2702,6 +2811,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (itemResizeHandle) {
         e.stopPropagation();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         const item = state.items.find(i => i.id === itemResizeHandle.dataset.resizeItemId);
         if (!item) return;
         pushHistory();
@@ -2720,6 +2830,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (groupHandle) {
         e.stopPropagation();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         const grp = state.groups.find(g => g.id === groupHandle.dataset.groupId);
         if (!grp) return;
         pushHistory();
@@ -2776,7 +2887,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         return;
       }
 
-      // 4. Individual item click / drag (supports double-click red highlight & single-click swap)
+      // 4. Individual item click / drag (supports double-click red highlight & single-click swap + lock menu)
       const itemEl = e.target.closest(".room-item");
       if (itemEl) {
         e.stopPropagation();
@@ -2788,12 +2899,13 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         const isDoubleClick = lastDeskClick.id === itemId && (now - lastDeskClick.time) < 400;
         lastDeskClick = { id: itemId, time: now };
 
-        // Double-click on a desk -> highlight light red for swapping (or edit text if already highlighted)
+        // Double-click on a desk -> highlight light red for swapping & show floating menu with Lock/Unlock (or edit text if already highlighted)
         if (item.type === "desk" && isDoubleClick && !e.shiftKey) {
           lastDeskClick = { id: null, time: 0 };
           if (state.swapSourceDeskId !== item.id) {
             state.swapSourceDeskId = item.id;
             state.selectedIds.clear();
+            state.showDeskLockOption = true;
             renderAll();
             showToast(
               item.label
@@ -2803,6 +2915,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
             return;
           } else {
             state.swapSourceDeskId = null;
+            state.showDeskLockOption = false;
             renderAll();
             openInlineItemEditor(item);
             return;
@@ -2813,13 +2926,17 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         if (state.swapSourceDeskId) {
           const sourceDesk = state.items.find(i => i.id === state.swapSourceDeskId);
           state.swapSourceDeskId = null;
+          state.showDeskLockOption = false;
 
           if (sourceDesk && sourceDesk.id !== item.id && item.type === "desk") {
             lastDeskClick = { id: null, time: 0 };
             pushHistory();
             const tmpLabel = sourceDesk.label || "";
+            const tmpLock = sourceDesk.lockState || null;
             sourceDesk.label = item.label || "";
+            sourceDesk.lockState = item.label ? (item.lockState || null) : null;
             item.label = tmpLabel;
+            item.lockState = tmpLabel ? tmpLock : null;
             state.selectedIds.clear();
             state.selectedIds.add(item.id);
             renderAll();
@@ -2830,6 +2947,8 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
           renderAll();
           if (sourceDesk && sourceDesk.id === item.id) return;
         }
+
+        state.showDeskLockOption = false;
 
         if (e.shiftKey) {
           if (state.selectedIds.has(itemId)) state.selectedIds.delete(itemId);
@@ -2891,6 +3010,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       if (insideRoom) {
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         if (!e.shiftKey) state.selectedIds.clear();
         renderAll();
         const marqueeEl = document.createElement("div");
@@ -2908,6 +3028,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       // 6. Outside classroom walls -> Pan canvas
       state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
       state.selectedIds.clear();
       renderAll();
       workspaceEl.classList.add("panning");
@@ -3128,7 +3249,11 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       const commit = () => {
         pushHistory();
-        item.label = editor.value.trim();
+        const nextLabel = editor.value.trim();
+        if (item.type === "desk" && !nextLabel) {
+          item.lockState = null;
+        }
+        item.label = nextLabel;
         renderAll();
       };
 
@@ -3192,6 +3317,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       pushHistory();
       state.selectedIds.clear();
       state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
 
       if (kind === "pod4") {
         const pos = getRoomCenterSpawn(164, 116);
@@ -3215,6 +3341,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
             height: 56,
             rotation: 0,
             label: "",
+            lockState: null,
             groupId: grpId,
             z: nextZ()
           });
@@ -3248,6 +3375,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         rotation: 0,
         flipped: false,
         label: spec.label,
+        lockState: null,
         groupId: null,
         z: nextZ()
       });
@@ -3302,11 +3430,12 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       }
     });
 
-    // Selection Actions: Rotate, Copy, Cut, Paste, Duplicate, Ungroup, Delete
+    // Selection Actions: Rotate, Copy, Cut, Paste, Duplicate, Ungroup, Lock/Unlock, Delete
     function rotateSelected(direction) {
-      if (state.selectedIds.size === 0) return;
+      const targetIds = getActionTargetIds();
+      if (targetIds.length === 0) return;
       pushHistory();
-      const selectedItems = [...state.selectedIds]
+      const selectedItems = targetIds
         .map(id => state.items.find(i => i.id === id))
         .filter(Boolean);
 
@@ -3349,8 +3478,9 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
     }
 
     function copySelection() {
-      if (state.selectedIds.size === 0) return;
-      const items = [...state.selectedIds]
+      const targetIds = getActionTargetIds();
+      if (targetIds.length === 0) return;
+      const items = targetIds
         .map(id => state.items.find(i => i.id === id))
         .filter(Boolean)
         .map(i => ({ ...i }));
@@ -3373,6 +3503,8 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       const idMap = new Map();
       const grpMap = new Map();
       state.selectedIds.clear();
+      state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
 
       state.clipboard.items.forEach(src => {
         const newId = nextId("item");
@@ -3420,10 +3552,11 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
     }
 
     function ungroupSelection() {
-      if (state.selectedIds.size === 0) return;
+      const targetIds = getActionTargetIds();
+      if (targetIds.length === 0) return;
       pushHistory();
       const targetGrpIds = new Set();
-      state.selectedIds.forEach(id => {
+      targetIds.forEach(id => {
         const it = state.items.find(i => i.id === id);
         if (it && it.groupId) targetGrpIds.add(it.groupId);
       });
@@ -3435,12 +3568,31 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       showToast("Grupp upplöst");
     }
 
-    function deleteSelection() {
-      if (state.selectedIds.size === 0) return;
+    function toggleLockSelection() {
+      const targetIds = getActionTargetIds();
+      if (targetIds.length !== 1) return;
+      const item = state.items.find(i => i.id === targetIds[0]);
+      if (!item || item.type !== "desk" || !item.label) return;
+
       pushHistory();
-      state.items = state.items.filter(i => !state.selectedIds.has(i.id));
+      if (item.lockState === "locked") {
+        item.lockState = "unlocked";
+        showToast(`Låste upp ${item.label}`);
+      } else {
+        item.lockState = "locked";
+        showToast(`Låste ${item.label} vid denna bänk`);
+      }
+      renderAll();
+    }
+
+    function deleteSelection() {
+      const targetIds = new Set(getActionTargetIds());
+      if (targetIds.size === 0) return;
+      pushHistory();
+      state.items = state.items.filter(i => !targetIds.has(i.id));
       state.selectedIds.clear();
       state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
       renderAll();
     }
 
@@ -3450,6 +3602,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
     document.getElementById("copySelBtn").addEventListener("click", (e) => { e.currentTarget.blur(); copySelection(); });
     document.getElementById("dupSelBtn").addEventListener("click", (e) => { e.currentTarget.blur(); duplicateSelection(); });
     document.getElementById("ungroupSelBtn").addEventListener("click", (e) => { e.currentTarget.blur(); ungroupSelection(); });
+    document.getElementById("lockSelBtn").addEventListener("click", (e) => { e.currentTarget.blur(); toggleLockSelection(); });
     document.getElementById("deleteSelBtn").addEventListener("click", (e) => { e.currentTarget.blur(); deleteSelection(); });
 
     undoBtnEl.addEventListener("click", (e) => { e.currentTarget.blur(); undo(); });
@@ -3462,6 +3615,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       if (state.projectorMode) {
         state.selectedIds.clear();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         renderAll();
       }
       fitRoomInView();
@@ -3506,13 +3660,14 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         e.preventDefault();
         pasteClipboard();
       } else if (e.key === "Delete" || e.key === "Backspace") {
-        if (state.selectedIds.size > 0) {
+        if (getActionTargetIds().length > 0) {
           e.preventDefault();
           deleteSelection();
         }
       } else if (e.key === "Escape") {
         state.selectedIds.clear();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         renderAll();
       }
     });
@@ -3633,6 +3788,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         state.groups = [];
         state.selectedIds.clear();
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         renderAll();
       }
 
@@ -3684,8 +3840,12 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         state.studentNamesText = "";
         studentNamesInputEl.value = "";
         state.swapSourceDeskId = null;
+        state.showDeskLockOption = false;
         state.items.forEach(it => {
-          if (it.type === "desk") it.label = "";
+          if (it.type === "desk") {
+            it.label = "";
+            it.lockState = null;
+          }
         });
         updateStudentCount();
         renderAll();
@@ -3898,7 +4058,202 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
           }
         }
       }
+
+      // Group packing & lone-student avoidance:
+      // 1) Heavily penalize leaving a single lone student in a group (e.g., 1/2 or 1/4) when rebalancing is possible.
+      // 2) Favor filling groups completely (e.g., one 4/4 group over two 2/4 groups).
+      const desksByGroup = new Map();
+      desks.forEach(d => {
+        if (!d.groupId) return;
+        if (!desksByGroup.has(d.groupId)) desksByGroup.set(d.groupId, []);
+        desksByGroup.get(d.groupId).push(d);
+      });
+
+      let multiGroupsWithAtLeastTwo = 0;
+      desksByGroup.forEach(members => {
+        if (members.length < 2) return;
+        const filled = members.filter(d => Boolean(assignment.get(d.id))).length;
+        if (filled >= 2) multiGroupsWithAtLeastTwo += 1;
+      });
+
+      desksByGroup.forEach(members => {
+        if (members.length < 2) return;
+        const filled = members.filter(d => Boolean(assignment.get(d.id))).length;
+        if (filled === 1 && multiGroupsWithAtLeastTwo >= 1) {
+          penalty += 1200;
+        }
+        if (filled > 0 && filled < members.length) {
+          penalty += (members.length - filled) * 35;
+        }
+      });
+
       return penalty;
+    }
+
+    function sortDesksByFillDirection(deskList, orientation) {
+      const fillDir = state.fillDirection;
+      const dirVectors = {
+        "right": { dx: 1, dy: 0 },
+        "front": { dx: 0, dy: -1 },
+        "left":  { dx: -1, dy: 0 },
+        "back":  { dx: 0, dy: 1 }
+      };
+
+      if (fillDir === "front-right" || fillDir === "front-left" || fillDir === "back-right" || fillDir === "back-left") {
+        const fromBack = fillDir.startsWith("back");
+        const fromRight = fillDir.endsWith("right");
+        return [...deskList].sort((a, b) => {
+          const ba = getRotatedBounds(a);
+          const bb = getRotatedBounds(b);
+          const rowBucketA = Math.round(ba.cy / 45);
+          const rowBucketB = Math.round(bb.cy / 45);
+          if (rowBucketA !== rowBucketB) {
+            return fromBack ? (rowBucketB - rowBucketA) : (rowBucketA - rowBucketB);
+          }
+          return fromRight ? (bb.cx - ba.cx) : (ba.cx - bb.cx);
+        });
+      }
+
+      if (fillDir && dirVectors[fillDir]) {
+        const vec = dirVectors[fillDir];
+        return [...deskList].sort((a, b) => {
+          const ba = getRotatedBounds(a);
+          const bb = getRotatedBounds(b);
+          const projA = ba.cx * vec.dx + ba.cy * vec.dy;
+          const projB = bb.cx * vec.dx + bb.cy * vec.dy;
+          return projB - projA;
+        });
+      }
+
+      return [...deskList].sort((a, b) => {
+        const pa = orientation.project(a);
+        const pb = orientation.project(b);
+        const rowBucketA = Math.round(pa.frontDepth * 14);
+        const rowBucketB = Math.round(pb.frontDepth * 14);
+        if (rowBucketA !== rowBucketB) return rowBucketA - rowBucketB;
+
+        const ba = getRotatedBounds(a);
+        const bb = getRotatedBounds(b);
+        const frontDistA = Math.hypot(ba.cx - orientation.frontPos.x, ba.cy - orientation.frontPos.y);
+        const frontDistB = Math.hypot(bb.cx - orientation.frontPos.x, bb.cy - orientation.frontPos.y);
+        if (Math.abs(frontDistA - frontDistB) > 10) return frontDistA - frontDistB;
+
+        const distA = Math.hypot(ba.cx - orientation.teacherPos.x, ba.cy - orientation.teacherPos.y);
+        const distB = Math.hypot(bb.cx - orientation.teacherPos.x, bb.cy - orientation.teacherPos.y);
+        return distA - distB;
+      });
+    }
+
+    /**
+     * Selects which desks should be occupied so groups are packed completely (e.g. one 4/4 instead of two 2/4)
+     * and avoids leaving a single student alone in a group (e.g. balances 4/4 + 1/4 -> 3/4 + 2/4).
+     */
+    function selectGroupAwareActiveDesks(desks, lockedDesks, neededOpenSeats, orientation) {
+      const lockedSet = new Set(lockedDesks.map(d => d.id));
+      const openDesks = desks.filter(d => !lockedSet.has(d.id));
+      if (neededOpenSeats <= 0) return [];
+      if (neededOpenSeats >= openDesks.length) return [...openDesks];
+
+      const orderedOpen = sortDesksByFillDirection(openDesks, orientation);
+      const deskPriority = new Map();
+      orderedOpen.forEach((d, idx) => deskPriority.set(d.id, idx));
+
+      // Build clusters: each desk group is a cluster, standalone desks are size-1 clusters
+      const clusterMap = new Map();
+      desks.forEach(d => {
+        const key = d.groupId ? `grp:${d.groupId}` : `solo:${d.id}`;
+        if (!clusterMap.has(key)) {
+          clusterMap.set(key, {
+            key,
+            isGroup: Boolean(d.groupId),
+            allDesks: [],
+            lockedCount: 0,
+            openDesks: []
+          });
+        }
+        const c = clusterMap.get(key);
+        c.allDesks.push(d);
+        if (lockedSet.has(d.id)) {
+          c.lockedCount += 1;
+        } else {
+          c.openDesks.push(d);
+        }
+      });
+
+      const clusters = [...clusterMap.values()].filter(c => c.openDesks.length > 0);
+      clusters.forEach(c => {
+        c.openDesks.sort((a, b) => deskPriority.get(a.id) - deskPriority.get(b.id));
+        c.priority = Math.min(...c.openDesks.map(d => deskPriority.get(d.id)));
+      });
+
+      // Prioritize clusters that already have locked students first so they get filled, then by fill direction
+      clusters.sort((a, b) => {
+        const aHasLocked = a.lockedCount > 0 ? 0 : 1;
+        const bHasLocked = b.lockedCount > 0 ? 0 : 1;
+        if (aHasLocked !== bHasLocked) return aHasLocked - bHasLocked;
+        return a.priority - b.priority;
+      });
+
+      const allocation = new Map();
+      clusters.forEach(c => allocation.set(c.key, 0));
+
+      let remaining = neededOpenSeats;
+      for (const c of clusters) {
+        if (remaining <= 0) break;
+        const take = Math.min(remaining, c.openDesks.length);
+        allocation.set(c.key, take);
+        remaining -= take;
+      }
+
+      // Lone-student prevention & balancing:
+      // If a multi-desk group ends up with only 1 total student (e.g., 1/4 or 1/2), pull 1 student from a fuller
+      // multi-desk group (one with >= 3 total students, e.g., 4/4 -> 3/4 + 2/4) so no student sits alone.
+      const totalInCluster = (c) => c.lockedCount + (allocation.get(c.key) || 0);
+
+      for (const loneCluster of clusters) {
+        if (!loneCluster.isGroup || loneCluster.allDesks.length < 2) continue;
+        if (totalInCluster(loneCluster) !== 1) continue;
+        if ((allocation.get(loneCluster.key) || 0) >= loneCluster.openDesks.length) continue;
+
+        const donor = [...clusters]
+          .reverse()
+          .find(d =>
+            d.key !== loneCluster.key &&
+            d.isGroup &&
+            (allocation.get(d.key) || 0) >= 1 &&
+            totalInCluster(d) >= 3
+          );
+
+        if (donor) {
+          allocation.set(donor.key, allocation.get(donor.key) - 1);
+          allocation.set(loneCluster.key, allocation.get(loneCluster.key) + 1);
+        }
+      }
+
+      // Edge case: if there are still two separate multi-desk groups with 1 student each (e.g. two 1/4 groups),
+      // merge them into one 2/4 group instead of leaving two students alone.
+      const loneGroups = clusters.filter(
+        c => c.isGroup && c.allDesks.length >= 2 && totalInCluster(c) === 1
+      );
+      while (loneGroups.length >= 2) {
+        const receiver = loneGroups.shift();
+        const donorIdx = loneGroups.findIndex(d => (allocation.get(d.key) || 0) >= 1);
+        if (donorIdx !== -1 && (allocation.get(receiver.key) || 0) < receiver.openDesks.length) {
+          const donor = loneGroups.splice(donorIdx, 1)[0];
+          allocation.set(donor.key, allocation.get(donor.key) - 1);
+          allocation.set(receiver.key, allocation.get(receiver.key) + 1);
+        }
+      }
+
+      const selectedDesks = [];
+      clusters.forEach(c => {
+        const count = allocation.get(c.key) || 0;
+        for (let i = 0; i < count; i++) {
+          selectedDesks.push(c.openDesks[i]);
+        }
+      });
+
+      return selectedDesks;
     }
 
     function runRandomizeSeating() {
@@ -3916,77 +4271,45 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       pushHistory();
       state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
 
       const orientation = getClassroomOrientation();
 
-// If more desks than students, select active desks based on chosen fill direction
-      let activeDesks = [...desks];
-      if (desks.length > names.length) {
-        const fillDir = state.fillDirection;
+      // Identify locked desks & locked student names so they stay pinned in place
+      const lockedDesks = [];
+      const unlockedDesks = [];
+      const lockedNamesSet = new Set();
 
-        const dirVectors = {
-          "right": { dx: 1,  dy: 0 },
-          "front": { dx: 0,  dy: -1 },
-          "left":  { dx: -1, dy: 0 },
-          "back":  { dx: 0,  dy: 1 }
-        };
-
-        if (fillDir === "front-right" || fillDir === "front-left" || fillDir === "back-right" || fillDir === "back-left") {
-          const fromBack = fillDir.startsWith("back");
-          const fromRight = fillDir.endsWith("right");
-
-          const sortedCornerRowByRow = [...desks].sort((a, b) => {
-            const ba = getRotatedBounds(a);
-            const bb = getRotatedBounds(b);
-            const rowBucketA = Math.round(ba.cy / 45);
-            const rowBucketB = Math.round(bb.cy / 45);
-            if (rowBucketA !== rowBucketB) {
-              return fromBack ? (rowBucketB - rowBucketA) : (rowBucketA - rowBucketB);
-            }
-            return fromRight ? (bb.cx - ba.cx) : (ba.cx - bb.cx);
-          });
-          activeDesks = sortedCornerRowByRow.slice(0, names.length);
-        } else if (fillDir && dirVectors[fillDir]) {
-          const vec = dirVectors[fillDir];
-          const sortedByDir = [...desks].sort((a, b) => {
-            const ba = getRotatedBounds(a);
-            const bb = getRotatedBounds(b);
-            const projA = ba.cx * vec.dx + ba.cy * vec.dy;
-            const projB = bb.cx * vec.dx + bb.cy * vec.dy;
-            return projB - projA;
-          });
-          activeDesks = sortedByDir.slice(0, names.length);
+      desks.forEach(d => {
+        if (d.lockState === "locked" && d.label) {
+          lockedDesks.push(d);
+          lockedNamesSet.add(d.label);
         } else {
-          const sortedByFrontAndTeacher = [...desks].sort((a, b) => {
-            const pa = orientation.project(a);
-            const pb = orientation.project(b);
-            const rowBucketA = Math.round(pa.frontDepth * 14);
-            const rowBucketB = Math.round(pb.frontDepth * 14);
-            if (rowBucketA !== rowBucketB) return rowBucketA - rowBucketB;
-
-            const ba = getRotatedBounds(a);
-            const bb = getRotatedBounds(b);
-            const frontDistA = Math.hypot(ba.cx - orientation.frontPos.x, ba.cy - orientation.frontPos.y);
-            const frontDistB = Math.hypot(bb.cx - orientation.frontPos.x, bb.cy - orientation.frontPos.y);
-            if (Math.abs(frontDistA - frontDistB) > 10) return frontDistA - frontDistB;
-
-            const distA = Math.hypot(ba.cx - orientation.teacherPos.x, ba.cy - orientation.teacherPos.y);
-            const distB = Math.hypot(bb.cx - orientation.teacherPos.x, bb.cy - orientation.teacherPos.y);
-            return distA - distB;
-          });
-          activeDesks = sortedByFrontAndTeacher.slice(0, names.length);
+          unlockedDesks.push(d);
         }
-      }
+      });
+
+      const unlockedNames = names.filter(n => !lockedNamesSet.has(n));
+      const neededOpenSeats = Math.min(unlockedDesks.length, unlockedNames.length);
+
+      // Select open desks prioritizing full groups and preventing students left alone in a group
+      const activeOpenDesks = selectGroupAwareActiveDesks(
+        desks,
+        lockedDesks,
+        neededOpenSeats,
+        orientation
+      );
 
       let bestAssignment = null;
       let bestScore = Infinity;
       const iterations = 600;
 
       for (let iter = 0; iter < iterations; iter++) {
-        const shuffledActive = shuffleArray(activeDesks);
-        const shuffledNames = shuffleArray(names);
+        const shuffledActive = shuffleArray(activeOpenDesks);
+        const shuffledNames = shuffleArray(unlockedNames);
         const candidate = new Map();
         desks.forEach(d => candidate.set(d.id, ""));
+        lockedDesks.forEach(d => candidate.set(d.id, d.label));
         shuffledActive.forEach((d, idx) => {
           candidate.set(d.id, shuffledNames[idx] || "");
         });
@@ -4000,7 +4323,11 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       }
 
       desks.forEach(d => {
+        if (d.lockState === "locked" && d.label) return;
         d.label = bestAssignment.get(d.id) || "";
+        if (!d.label) {
+          d.lockState = null;
+        }
       });
 
       renderAll();
@@ -4040,6 +4367,14 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         return;
       }
 
+      // Map seated student names to their desk object
+      const studentDeskMap = new Map();
+      state.items.forEach(it => {
+        if (it.type === "desk" && it.label) {
+          studentDeskMap.set(it.label, it);
+        }
+      });
+
       let html = `
         <table class="rules-table">
           <thead>
@@ -4048,6 +4383,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
               <th>Tillsammans #</th>
               <th>Åtskilda #</th>
               <th>Placering i salen</th>
+              <th style="width:76px;text-align:center;">Lås plats</th>
             </tr>
           </thead>
           <tbody>
@@ -4055,6 +4391,15 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       names.forEach(name => {
         const rule = state.studentRules[name] || { together: "", separate: "", zone: "" };
+        const assignedDesk = studentDeskMap.get(name);
+        const isLocked = assignedDesk && assignedDesk.lockState === "locked";
+
+        const lockCellHtml = assignedDesk
+          ? `<button type="button" class="btn btn-ghost" data-lock-student="${escapeAttr(name)}" title="${isLocked ? "Låst vid bänk (klicka för att låsa upp)" : "Klicka för att låsa vid nuvarande bänk"}" style="height:28px;padding:0 8px;color:${isLocked ? "var(--accent)" : "var(--text-muted)"};">
+               ${isLocked ? LOCKED_ICON_SVG : UNLOCKED_ICON_SVG}
+             </button>`
+          : `<span style="color:var(--text-muted);font-size:11px;" title="Placera eleven vid en bänk först">—</span>`;
+
         html += `
           <tr>
             <td style="font-weight:600;">${escapeHtml(name)}</td>
@@ -4073,12 +4418,32 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
                 <option value="left-wall" ${rule.zone === "left-wall" ? "selected" : ""}>Vänster vägg</option>
               </select>
             </td>
+            <td style="text-align:center;">${lockCellHtml}</td>
           </tr>
         `;
       });
 
       html += `</tbody></table>`;
       rulesTableContainerEl.innerHTML = html;
+
+      // Toggle desk lock state from the Advanced Settings table
+      rulesTableContainerEl.querySelectorAll("[data-lock-student]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const stName = btn.dataset.lockStudent;
+          const desk = state.items.find(i => i.type === "desk" && i.label === stName);
+          if (!desk) return;
+          pushHistory();
+          if (desk.lockState === "locked") {
+            desk.lockState = "unlocked";
+            showToast(`Låste upp ${stName}`);
+          } else {
+            desk.lockState = "locked";
+            showToast(`Låste ${stName} vid nuvarande bänk`);
+          }
+          renderAll();
+          buildRulesTable();
+        });
+      });
 
       rulesTableContainerEl.querySelectorAll("[data-student]").forEach(el => {
         el.addEventListener("input", () => {
@@ -4133,6 +4498,10 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       state.studentRules = {};
       state.fillDirection = "";
       fillDirectionSelectEl.value = "";
+      state.items.forEach(it => {
+        if (it.type === "desk") it.lockState = null;
+      });
+      renderAll();
       if (rulesTableViewEl.style.display !== "none") {
         buildRulesTable();
       }
@@ -4173,7 +4542,10 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       state.items = Array.isArray(parsed.items)
         ? parsed.items.map(it => {
             const hydrated = hydrateItem(it, defaults);
-            if (layoutOnly && hydrated.type === "desk") hydrated.label = "";
+            if (layoutOnly && hydrated.type === "desk") {
+              hydrated.label = "";
+              hydrated.lockState = null;
+            }
             return hydrated;
           })
         : [];
@@ -4183,7 +4555,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       if (!layoutOnly) {
         state.studentNamesText = typeof parsed.studentNamesText === "string" ? parsed.studentNamesText : "";
-      state.studentRules = parsed.studentRules && typeof parsed.studentRules === "object" ? JSON.parse(JSON.stringify(parsed.studentRules)) : {};
+        state.studentRules = parsed.studentRules && typeof parsed.studentRules === "object" ? JSON.parse(JSON.stringify(parsed.studentRules)) : {};
         state.fillDirection = typeof parsed.fillDirection === "string" ? parsed.fillDirection : "";
         state.extensions = parsed.extensions && typeof parsed.extensions === "object" ? parsed.extensions : {};
       }
@@ -4200,6 +4572,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
 
       state.selectedIds.clear();
       state.swapSourceDeskId = null;
+      state.showDeskLockOption = false;
       roomNameInputEl.value = state.roomName;
       groupNameInputEl.value = state.groupName;
       studentNamesInputEl.value = state.studentNamesText;
@@ -4243,7 +4616,10 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         itemDefaults: exportDefaults,
         items: state.items.map(i => {
           const copy = { ...i };
-          if (!includeStudentsAndRules && copy.type === "desk") copy.label = "";
+          if (!includeStudentsAndRules && copy.type === "desk") {
+            copy.label = "";
+            copy.lockState = null;
+          }
           return compactItem(copy, exportDefaults);
         }),
         groups: state.groups.map(g => ({ id: g.id, memberIds: [...g.memberIds] }))
