@@ -1288,7 +1288,7 @@
           </div>
         </div>
         <div class="num-combo-wrap" id="groupCountComboWrap">
-          <input id="groupCountInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="8" placeholder="" title="Antal grupper (välj 1–9 eller skriv valfritt tal)" />
+          <input id="groupCountInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="" title="Antal grupper (välj 1–9 eller skriv valfritt tal)" />
           <button id="groupCountQuickBtn" class="num-combo-arrow" type="button" tabindex="-1" title="Välj 1–9 eller skriv valfritt tal." aria-label="Välj antal grupper 1–9">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
@@ -1670,7 +1670,7 @@
       groupName: "",          // Klass (t.ex. EN5222670)
       subjectText: "",        // Ämne för utskrift och PDF (standard: "Grupper")
       loadedRoomName: "",     // Behåller ev. salnamn om en sparad klass+sal laddades
-      groupCount: 4,          // Grupper
+      groupCount: 8,          // Grupper
       groupSize: null,        // Antal per grupp (null = blank / auto / fördela jämnt)
       showGroupLeader: false, // Visa Gruppledare (ljusgrön bakgrund + linje under översta namnet)
       customGroupTitles: [],  // Egna namn på grupperna (t.ex. ["Grupp 1", ...])
@@ -1756,7 +1756,7 @@
         };
       }
 
-      const numGroups = Math.max(1, explicitGroups || 4);
+      const numGroups = Math.max(1, explicitGroups || 8);
       return {
         numGroups,
         maxPerGroup: Infinity,
@@ -2421,7 +2421,7 @@
       groupCountInputEl,
       document.getElementById("groupCountQuickBtn"),
       document.getElementById("groupCountQuickMenu"),
-      false,
+      true,
       () => {
         state.groupCount = getParsedGroupCount();
         sanitizeLeaderAssignments();
