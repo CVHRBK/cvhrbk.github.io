@@ -1,0 +1,3653 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slumpa Grupper</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --wall: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 52px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      position: relative;
+      z-index: 40;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .brand-menu-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.1s;
+    }
+
+    .brand-menu-btn:hover,
+    .brand-menu-btn[aria-expanded="true"] {
+      background: var(--accent-hover);
+    }
+
+    .brand-menu-btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .nav-item-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropdown-item.nav-link {
+      justify-content: flex-start;
+      text-decoration: none;
+      gap: 9px;
+      padding: 7px 9px;
+    }
+
+    .dropdown-item.nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .meta-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .dropdown-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .meta-trigger {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+
+    .meta-trigger:hover,
+    .meta-trigger[aria-expanded="true"] {
+      background: var(--bg-app);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .meta-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 230px;
+      max-width: 300px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: var(--shadow-lg);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      z-index: 200;
+    }
+
+    .meta-dropdown.open {
+      display: flex;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-app);
+    }
+
+    .dropdown-item.save-action {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .dropdown-item.save-action:hover {
+      background: var(--accent-soft);
+    }
+
+    .dropdown-item.clear-action {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .dropdown-item.clear-action:hover {
+      background: var(--danger-soft);
+    }
+
+    .dropdown-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .dropdown-empty {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    .meta-input {
+      height: 30px;
+      width: 118px;
+      padding: 0 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    /* Custom Number Input + 1-9 Dropdown Combo (42px wide, No Up/Down Arrows) */
+    .num-combo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .meta-input.num-input {
+      width: 42px;
+      text-align: center;
+      padding: 0 14px 0 4px;
+      -moz-appearance: textfield;
+    }
+
+    .meta-input.num-input::-webkit-outer-spin-button,
+    .meta-input.num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .num-combo-arrow {
+      position: absolute;
+      right: 1px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 24px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .num-combo-arrow:hover {
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    .num-quick-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      width: 46px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      display: none;
+      flex-direction: column;
+      z-index: 210;
+    }
+
+    .num-quick-menu.open {
+      display: flex;
+    }
+
+    .num-quick-item {
+      width: 100%;
+      min-height: 24px;
+      padding: 4px 4px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .num-quick-item:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .meta-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-app);
+      color: var(--text-main);
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Main App Layout */
+    .app-body {
+      display: flex;
+      width: 100%;
+      height: calc(100% - 52px);
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 255px;
+      min-width: 255px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 14px;
+      gap: 14px;
+      z-index: 30;
+    }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .subject-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .subject-input {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      padding: 0 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .subject-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-section.grow {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-app);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .student-input-wrap {
+      flex: 1;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .student-input-wrap:focus-within {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .student-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 60px;
+      resize: none;
+      border: none;
+      border-radius: 0;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+      background: transparent;
+      user-select: text;
+      -webkit-user-select: text;
+      overflow-y: auto;
+    }
+
+    .student-textarea:focus {
+      outline: none;
+    }
+
+    .student-warning-banner {
+      display: none;
+      background: var(--danger-soft);
+      border-top: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .student-warning-banner.visible {
+      display: block;
+    }
+
+    .merge-yes-btn {
+      margin-left: 6px;
+      padding: 1px 8px;
+      height: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid #fca5a5;
+      background: #ffffff;
+      color: var(--danger);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .merge-yes-btn:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* Workspace & Group Grid */
+    .workspace {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 18px 22px 22px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swap-hint-pill {
+      display: none;
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .swap-hint-pill.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .groups-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      gap: 14px;
+    }
+
+    .groups-empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .groups-empty-state strong {
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    /* Group Square Card */
+    .group-card {
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .group-card:hover {
+      border-color: #94a3b8;
+    }
+
+    .group-card-header {
+      background: var(--accent-soft);
+      border-bottom: 1.5px solid #c7d2fe;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .group-title-text {
+      font-weight: 700;
+      color: var(--accent-hover);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 5px;
+      transition: background 0.12s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .group-title-text:hover {
+      background: rgba(79, 70, 229, 0.12);
+    }
+
+    .group-title-input {
+      width: 100%;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1.5px solid var(--accent);
+      border-radius: 5px;
+      padding: 1px 6px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .group-count-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      padding: 1px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .group-members-list {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    /* Two-column layout when a group has many names */
+    .group-members-list.two-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+      column-gap: 10px;
+      row-gap: 4px;
+      align-content: start;
+    }
+
+    .group-members-list.two-columns .member-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .group-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      min-height: 0;
+    }
+
+    .group-member-row:hover {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
+    .group-member-row.swap-selected {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .group-member-row.swap-selected .member-name {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* Visa Gruppledare: Light green background + horizontal line separating first student */
+    .group-member-row.leader-highlighted {
+      background: #dcfce7;
+      border-color: transparent;
+      border-bottom: 1.5px solid #86efac;
+      border-radius: 7px 7px 0 0;
+    }
+
+    .group-member-row.leader-highlighted:hover {
+      background: #bbf7d0;
+    }
+
+    .member-name {
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+      line-height: 1.25;
+    }
+
+    .group-empty-slot {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 12px;
+      padding: 4px 2px;
+    }
+
+    /* Projector Mode */
+    .projector-exit-btn,
+    .projector-randomize-btn {
+      display: none;
+    }
+
+    body.projector-mode .topbar,
+    body.projector-mode .sidebar,
+    body.projector-mode .swap-hint-pill {
+      display: none !important;
+    }
+
+    body.projector-mode .app-body {
+      height: 100%;
+    }
+
+    body.projector-mode .workspace {
+      padding: 20px 28px 64px 28px;
+    }
+
+    /* Lock name swapping, moving, and title editing in Projector Mode */
+    body.projector-mode .group-card,
+    body.projector-mode .group-member-row,
+    body.projector-mode .group-title-text {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    body.projector-mode .projector-exit-btn {
+      display: inline-flex;
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 20px;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+    }
+
+    body.projector-mode .projector-exit-btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    body.projector-mode .projector-randomize-btn {
+      display: inline-flex;
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.toast-warning {
+      background: var(--danger);
+      font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.small {
+      max-width: 420px;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .privacy-gate {
+      text-align: center;
+      padding: 26px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .privacy-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .privacy-gate h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .privacy-gate p {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 430px;
+    }
+
+    .rules-top-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .rules-top-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .rules-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .rules-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rules-table input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .modal-close-x {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close-x:hover {
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    .rule-input, .rule-select {
+      height: 29px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-main);
+      background: #fff;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .rule-input {
+      width: 74px;
+    }
+
+    .rule-select {
+      width: 128px;
+    }
+
+    .text-input-full {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      user-select: text;
+      -webkit-user-select: text;
+      margin-top: 6px;
+    }
+
+    .text-input-full:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Dedicated Single-Page Print Container */
+    #printOnlyRoot {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        margin: 8mm;
+      }
+
+      html, body {
+        width: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .topbar,
+      .app-body,
+      .modal-backdrop,
+      .toast,
+      .projector-exit-btn,
+      .projector-randomize-btn {
+        display: none !important;
+      }
+
+      #printOnlyRoot {
+        display: flex !important;
+        flex-direction: column;
+        width: 100vw;
+        height: 100vh;
+        padding: 6mm;
+        overflow: hidden;
+        background: #ffffff;
+      }
+
+      .print-header {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+
+      .print-groups-grid {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        display: grid;
+        gap: 12px;
+      }
+
+      .print-groups-grid .group-card {
+        box-shadow: none !important;
+        border: 2px solid #1e293b !important;
+      }
+
+      .print-groups-grid .group-member-row {
+        background: transparent !important;
+        border-color: transparent !important;
+      }
+
+      .print-groups-grid .group-member-row.leader-highlighted {
+        background: #dcfce7 !important;
+        border-color: transparent !important;
+        border-bottom: 1.5px solid #86efac !important;
+        border-radius: 7px 7px 0 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand" id="siteNavWrap">
+        <button id="siteNavBtn" class="brand-menu-btn" type="button" aria-expanded="false" title="Byt verktyg / sida" aria-label="Byt verktyg / sida">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <span>Slumpa Grupper</span>
+
+  <!-- Menu items, add more links here. -->
+
+        <div id="siteNavMenu" class="meta-dropdown"> 
+          <a href="index.html" class="dropdown-item nav-link active">
+            <span class="nav-item-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </span>
+            <span>Slumpa Grupper</span>
+          </a>
+
+  <!-- Just copy the block above. -->
+
+          <a href="bordsplacering.html" class="dropdown-item nav-link">
+            <span class="nav-item-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </span>
+            <span>Slumpa Bordsplacering</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="meta-group">
+        <!-- Klass dropdown & input (shared with Slumpa Bordsplacering) -->
+        <div class="dropdown-anchor" id="classDropdownWrap">
+          <button id="classDropdownBtn" class="meta-trigger" type="button" aria-expanded="false">
+            <span>Klass</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="classDropdownMenu" class="meta-dropdown">
+            <button id="saveClassMenuBtn" class="dropdown-item save-action" type="button">Spara klass</button>
+            <div class="dropdown-divider"></div>
+            <div id="savedClassesList" class="dropdown-list"></div>
+            <div class="dropdown-divider"></div>
+            <button id="clearClassesMenuBtn" class="dropdown-item clear-action" type="button">Rensa lista</button>
+          </div>
+        </div>
+        <input id="groupNameInput" class="meta-input" type="text" value="" placeholder="T.ex. EN5222670" />
+
+        <!-- Grupper & Antal shared preset dropdown + 1-9 combo inputs -->
+        <div class="dropdown-anchor" id="presetDropdownWrap">
+          <button id="grupperPresetBtn" class="meta-trigger" type="button" aria-expanded="false" title="Välj eller spara gruppinställning">
+            <span>Grupper</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="presetDropdownMenu" class="meta-dropdown">
+            <button id="savePresetMenuBtn" class="dropdown-item save-action" type="button">Spara gruppinställning...</button>
+            <div class="dropdown-divider"></div>
+            <div id="savedPresetsList" class="dropdown-list"></div>
+            <div class="dropdown-divider"></div>
+            <button id="clearPresetsMenuBtn" class="dropdown-item clear-action" type="button">Rensa lista</button>
+          </div>
+        </div>
+        <div class="num-combo-wrap" id="groupCountComboWrap">
+          <input id="groupCountInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="8" placeholder="" title="Antal grupper (välj 1–9 eller skriv valfritt tal)" />
+          <button id="groupCountQuickBtn" class="num-combo-arrow" type="button" tabindex="-1" title="Välj 1–9 eller skriv valfritt tal." aria-label="Välj antal grupper 1–9">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="groupCountQuickMenu" class="num-quick-menu"></div>
+        </div>
+
+        <div class="dropdown-anchor">
+          <button id="antalPresetBtn" class="meta-trigger" type="button" aria-expanded="false" title="Välj eller spara gruppinställning">
+            <span>Antal</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="num-combo-wrap" id="groupSizeComboWrap">
+          <input id="groupSizeInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="" title="Antal elever per grupp (lämna tomt för automatisk fördelning)" />
+          <button id="groupSizeQuickBtn" class="num-combo-arrow" type="button" tabindex="-1" title="Välj 1–9 eller skriv valfritt tal." aria-label="Välj antal per grupp 1–9">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="groupSizeQuickMenu" class="num-quick-menu"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="undoBtn" class="btn btn-ghost" title="Ångra" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7v6h6"></path>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+        </svg>
+      </button>
+      <button id="redoBtn" class="btn btn-ghost" title="Gör om" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7v6h-6"></path>
+          <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+        </svg>
+      </button>
+
+      <button id="helpBtn" class="btn" type="button" title="Hjälp &amp; snabbguide">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Hjälp</span>
+      </button>
+      <div class="divider-v"></div>
+
+      <button id="projectorBtn" class="btn" type="button" title="Projektorläge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>Projektor</span>
+      </button>
+
+      <button id="printBtn" class="btn" title="Skriv ut grupperna på en sida">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>Skriv ut</span>
+      </button>
+
+      <button id="pdfBtn" class="btn" title="Ladda ner grupperna som PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <path d="M12 18v-6"></path>
+          <path d="m9 15 3 3 3-3"></path>
+        </svg>
+        <span>PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="app-body">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="subject-row">
+        <input id="subjectInput" class="subject-input" type="text" value="" placeholder="Frivillig rubrik för utskrift här" />
+      </div>
+      <div class="sidebar-section grow">
+        <div class="section-header">
+          <span class="section-title">Elevlista</span>
+          <span id="studentCountPill" class="count-pill">0 st</span>
+        </div>
+        <div class="student-input-wrap">
+          <textarea id="studentNamesInput" class="student-textarea" placeholder="Klistra in elevnamn, ett namn per rad..."></textarea>
+          <div id="studentWarningBanner" class="student-warning-banner">
+            Fler elever än gruppplatser!<br />Slå ihop namn? <button id="mergeNamesYesBtn" class="merge-yes-btn" type="button">Ja</button>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="randomizeBtn" class="btn btn-primary" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span>Slumpa grupper</span>
+          </button>
+
+          <div class="sidebar-footer-row">
+            <button id="advancedBtn" class="btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span>Avancerat</span>
+            </button>
+
+            <button id="clearNamesBtn" class="btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+              <span id="clearNamesBtnText">Rensa allt</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Canvas Area (Full-height Auto-scaling Group Grid) -->
+    <main id="workspace" class="workspace">
+      <div id="swapHintPill" class="swap-hint-pill">
+        <span id="swapHintText">Klicka på en elev för att byta plats eller i en grupp för att flytta</span>
+      </div>
+
+      <div id="groupsStage" class="groups-stage"></div>
+
+      <!-- Projector Mode Controls -->
+      <button id="exitProjectorBtn" class="projector-exit-btn" type="button" title="Avsluta projektorläge" aria-label="Avsluta projektorläge">&times;</button>
+      <button id="projectorRandomizeBtn" class="btn btn-primary projector-randomize-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 3 21 3 21 8"></polyline>
+          <line x1="4" y1="20" x2="21" y2="3"></line>
+          <polyline points="21 16 21 21 16 21"></polyline>
+          <line x1="15" y1="15" x2="21" y2="21"></line>
+          <line x1="4" y1="4" x2="9" y2="9"></line>
+        </svg>
+        <span>Slumpa grupper</span>
+      </button>
+    </main>
+  </div>
+
+  <!-- Save Group Preset Modal -->
+  <div id="savePresetModal" class="modal-backdrop">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <span class="modal-title">Spara gruppinställning</span>
+        <button id="closePresetModalBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">
+          Sparar antal grupper, antal per grupp och dina gruppnamn så du enkelt kan ladda dem igen.
+        </p>
+        <input id="presetTitleInput" class="text-input-full" type="text" placeholder="T.ex. Labbgrupper 4st, Basgrupper..." />
+      </div>
+      <div class="modal-footer">
+        <button id="cancelPresetBtn" class="btn" type="button">Avbryt</button>
+        <button id="confirmPresetBtn" class="btn btn-primary" type="button">Spara</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced Group Rules Modal (Privacy-Gated) -->
+  <div id="advancedModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">Avancerade gruppregler</span>
+        <button id="closeAdvancedBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Privacy Gate View -->
+        <div id="privacyGateView" class="privacy-gate">
+          <div class="privacy-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h4>Här kan saker som av vissa anses känsligt visas.</h4>
+          <p>Se till att endast du ser din skärm när du ändrar dessa inställningar.</p>
+          <button id="revealRulesBtn" class="btn btn-primary" type="button">Visa gruppregler</button>
+        </div>
+
+        <!-- Rules Table View -->
+        <div id="rulesTableView" style="display:none;">
+          <label class="rules-top-option" for="showGroupLeaderCheckbox">
+            <input id="showGroupLeaderCheckbox" type="checkbox" />
+            <span>Visa Gruppledare</span>
+          </label>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+            Ange samma siffra i <strong>Tillsammans #</strong> för elever som ska hamna i samma grupp, eller samma siffra i <strong>Åtskilda #</strong> för elever som ska hållas isär. Välj <strong>Gruppledare</strong> för att placera ut en ledare överst i respektive grupp.
+          </p>
+          <div id="rulesTableContainer"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button id="clearAdvancedPageBtn" class="btn" type="button" style="background:transparent;">Töm sidan</button>
+        <button id="saveAdvancedBtn" class="btn btn-primary" type="button">Klar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Selective Modal -->
+  <div id="clearAllModal" class="modal-backdrop">
+    <div class="modal-card small" style="max-width:460px;">
+      <div class="modal-header">
+        <span class="modal-title">Rensa sparad data</span>
+        <button id="closeClearAllXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+          OBS! Detta rensar sparad data, det går inte att ångra!
+        </p>
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">
+                <input id="clearAllSelectAll" type="checkbox" title="Markera/avmarkera alla" />
+              </th>
+              <th>Markera vad du vill rensa:</th>
+            </tr>
+          </thead>
+          <tbody id="clearAllTableBody">
+            <tr>
+              <td><input type="checkbox" data-clear-target="groups" /></td>
+              <td style="font-weight:500;">Aktuella slumpade grupper</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="classes" /></td>
+              <td style="font-weight:500;">Sparad lista med klasser</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="groupPresets" /></td>
+              <td style="font-weight:500;">Sparade gruppinställningar</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" data-clear-target="advancedRules" /></td>
+              <td style="font-weight:500;">Alla avancerade gruppregler</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelClearAllBtn" class="btn" type="button">Avbryt</button>
+        <button id="confirmClearAllBtn" class="btn btn-danger" type="button">Rensa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overwrite Confirmation Modal -->
+  <div id="overwriteModal" class="modal-backdrop">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <span class="modal-title">Ersätt befintlig?</span>
+        <button id="closeOverwriteXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="overwritePromptText" style="font-size:13px;color:var(--text-main);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelOverwriteBtn" class="btn" type="button">Avbryt</button>
+        <button id="confirmOverwriteBtn" class="btn btn-primary" type="button">Ersätt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selective Clear List Modal -->
+  <div id="clearListModal" class="modal-backdrop">
+    <div class="modal-card small" style="max-width:460px;">
+      <div class="modal-header">
+        <span id="clearListModalTitle" class="modal-title">Rensa lista</span>
+        <button id="closeClearListXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+          Markera de poster som ska tas bort från listan:
+        </p>
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">
+                <input id="clearListSelectAll" type="checkbox" checked title="Markera/avmarkera alla" />
+              </th>
+              <th id="clearListColHeader">Namn</th>
+            </tr>
+          </thead>
+          <tbody id="clearListTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelClearListBtn" class="btn" type="button">Avbryt</button>
+        <button id="confirmClearListBtn" class="btn btn-danger" type="button">Rensa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summer Break Reminder Modal -->
+  <div id="summerReminderModal" class="modal-backdrop">
+    <div class="modal-card small" style="max-width:440px;">
+      <div class="modal-header">
+        <span class="modal-title">Nytt läsår – rensa gamla klasslistor?</span>
+        <button id="closeSummerXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--text-main);">
+          Det har passerat ett sommarlov (1 augusti) sedan ditt senaste besök. Vill du rensa gamla sparade klasser från webbläsaren?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="keepListsBtn" class="btn" type="button">Behålla listor</button>
+        <button id="cleanListsBtn" class="btn btn-primary" type="button">Rensa listor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal (closes on X, click on popup, or click outside popup) -->
+  <div id="helpModal" class="modal-backdrop">
+    <div id="helpModalCard" class="modal-card" style="max-width:760px;cursor:pointer;">
+      <div class="modal-header">
+        <span class="modal-title">Hjälp &amp; Snabbguide</span>
+        <button id="closeHelpXBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div id="helpModalContent" class="modal-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--text-main);">
+        <p><strong>1. Klistra in elever:</strong> Skriv eller klistra in elevnamnen i listan till vänster, ett namn per rad.</p>
+        <p><strong>2. Välj Grupper &amp; Antal:</strong> Välj 1–9 i rullgardinsmenyn eller skriv ett valfritt tal (lämna <em>Antal</em> tomt för automatisk fördelning). Eleverna fördelas alltid så jämnt som möjligt mellan grupperna.</p>
+        <p><strong>3. Slumpa, byta plats &amp; flytta:</strong> Klicka på <em>Slumpa grupper</em>. Klicka på ett elevnamn (markerat i rött och fetstil) och klicka sedan på en annan elev för att byta plats, eller klicka direkt i en annan grupps ruta för att flytta eleven dit.</p>
+        <p><strong>4. Döp om grupper &amp; spara:</strong> Klicka på en grupps rubrik för att döpa om den. Klicka på <em>Grupper</em> eller <em>Antal</em> i toppmenyn för att spara och återanvända gruppinställningar och gruppnamn.</p>
+        <p><strong>5. Delad klasslista med Bordsplacering:</strong> Klasser som sparas under <em>Klass</em> delas automatiskt med bordsplaceringsverktyget i samma webbläsare.</p>
+        <p><strong>6. Avancerat:</strong> Ställ in elever som ska vara <em>Tillsammans #</em>, hållas <em>Åtskilda #</em> eller utses till <em>Gruppledare</em> (placeras alltid överst i sin grupp). Markera <em>Visa Gruppledare</em> för att markera det översta namnet i varje grupp med ljusgrön bakgrund och en avgränsande linje.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Single-Page Print Mount -->
+  <div id="printOnlyRoot">
+    <div id="printHeader" class="print-header"></div>
+    <div id="printGroupsGrid" class="print-groups-grid"></div>
+  </div>
+
+  <!-- Dynamic Print Page Orientation Style -->
+  <style id="dynamicPrintPageStyle"></style>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * SLUMPA GRUPPER (DELAR LOCALSTORAGE MED SLUMPA BORDSPLACERING)
+     * ============================================================================
+     */
+    const STORAGE_KEY = "slumpa_bordsplacering_v1";
+
+    // Application State
+    const state = {
+      groupName: "",          // Klass (t.ex. EN5222670)
+      subjectText: "",        // Ämne för utskrift och PDF (standard: "Grupper")
+      loadedRoomName: "",     // Behåller ev. salnamn om en sparad klass+sal laddades
+      groupCount: 4,          // Grupper
+      groupSize: null,        // Antal per grupp (null = blank / auto / fördela jämnt)
+      showGroupLeader: false, // Visa Gruppledare (ljusgrön bakgrund + linje under översta namnet)
+      customGroupTitles: [],  // Egna namn på grupperna (t.ex. ["Grupp 1", ...])
+      groups: [],             // [{ index: 0, title: "Grupp 1", members: ["Anna", ...] }]
+      studentNamesText: "",
+      studentRules: {},       // { [studentName]: { together: "", separate: "", leaderGroup: "" } }
+      selectedMember: null,   // { groupIdx, memberIdx } för byte av plats eller flytt
+      projectorMode: false,
+      history: [],            // Historik över slumpningar (Ångra)
+      future: []              // Framåthistorik över slumpningar (Gör om)
+    };
+
+    // DOM References
+    const workspaceEl = document.getElementById("workspace");
+    const groupsStageEl = document.getElementById("groupsStage");
+    const swapHintPillEl = document.getElementById("swapHintPill");
+    const swapHintTextEl = document.getElementById("swapHintText");
+    const groupNameInputEl = document.getElementById("groupNameInput");
+    const groupCountInputEl = document.getElementById("groupCountInput");
+    const groupSizeInputEl = document.getElementById("groupSizeInput");
+    const studentNamesInputEl = document.getElementById("studentNamesInput");
+    const studentCountPillEl = document.getElementById("studentCountPill");
+    const studentWarningBannerEl = document.getElementById("studentWarningBanner");
+    const clearNamesBtnTextEl = document.getElementById("clearNamesBtnText");
+    const undoBtnEl = document.getElementById("undoBtn");
+    const redoBtnEl = document.getElementById("redoBtn");
+    const showGroupLeaderCheckboxEl = document.getElementById("showGroupLeaderCheckbox");
+    const toastEl = document.getElementById("toast");
+    const subjectInputEl = document.getElementById("subjectInput");
+    subjectInputEl.addEventListener("input", () => {
+      state.subjectText = subjectInputEl.value;
+    });
+
+    let toastTimer = null;
+    function showToast(msg, isWarning = false) {
+      toastEl.textContent = msg;
+      toastEl.classList.toggle("toast-warning", Boolean(isWarning));
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    // =========================================================================
+    // GROUP COUNT, ANTAL PER GRUPP & CAPACITY CALCULATIONS
+    // =========================================================================
+    function parseStudentNames() {
+      return state.studentNamesText
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function getParsedGroupCount() {
+      const val = parseInt(groupCountInputEl.value, 10);
+      return Number.isFinite(val) && val >= 1 ? Math.min(50, val) : 0;
+    }
+
+    function getParsedGroupSize() {
+      const raw = String(groupSizeInputEl.value || "").trim();
+      if (!raw) return null;
+      const val = parseInt(raw, 10);
+      return Number.isFinite(val) && val >= 1 ? Math.min(50, val) : null;
+    }
+
+    function getGroupConfiguration(studentCount) {
+      const explicitGroups = getParsedGroupCount();
+      const explicitSize = getParsedGroupSize();
+
+      if (explicitGroups > 0 && explicitSize !== null) {
+        return {
+          numGroups: explicitGroups,
+          maxPerGroup: explicitSize,
+          totalCapacity: explicitGroups * explicitSize
+        };
+      }
+
+      if (explicitGroups === 0 && explicitSize !== null) {
+        const neededGroups = Math.max(1, Math.ceil(Math.max(1, studentCount) / explicitSize));
+        return {
+          numGroups: neededGroups,
+          maxPerGroup: explicitSize,
+          totalCapacity: Infinity
+        };
+      }
+
+      const numGroups = Math.max(1, explicitGroups || 4);
+      return {
+        numGroups,
+        maxPerGroup: Infinity,
+        totalCapacity: Infinity
+      };
+    }
+
+    function getGroupTitle(index) {
+      const custom = state.customGroupTitles[index];
+      if (custom && custom.trim()) return custom.trim();
+      return `Grupp ${index + 1}`;
+    }
+
+    function updateStudentCount() {
+      const names = parseStudentNames();
+      const cfg = getGroupConfiguration(names.length);
+      studentCountPillEl.textContent = `${names.length} st`;
+      clearNamesBtnTextEl.textContent = names.length > 0 ? "Töm namn" : "Rensa allt";
+
+      const exceedsCapacity = Number.isFinite(cfg.totalCapacity) && names.length > cfg.totalCapacity;
+      studentWarningBannerEl.classList.toggle("visible", exceedsCapacity);
+    }
+
+    // =========================================================================
+    // RANDOMIZATION HISTORY (ÅNGRA / GÖR OM ONLY TRACKS RANDOMIZATIONS)
+    // =========================================================================
+    function captureRandomizationSnapshot() {
+      return JSON.stringify({
+        groups: state.groups.map(g => ({
+          index: g.index,
+          title: g.title,
+          members: [...g.members]
+        })),
+        customGroupTitles: [...state.customGroupTitles]
+      });
+    }
+
+    function pushRandomizationHistory() {
+      if (!state.groups || state.groups.length === 0) return;
+      const snap = captureRandomizationSnapshot();
+      if (state.history.length && state.history[state.history.length - 1] === snap) return;
+      state.history.push(snap);
+      if (state.history.length > 50) state.history.shift();
+      state.future = [];
+      updateHistoryButtons();
+    }
+
+    function restoreRandomizationSnapshot(snapStr) {
+      const data = JSON.parse(snapStr);
+      state.groups = Array.isArray(data.groups) ? data.groups : [];
+      state.customGroupTitles = Array.isArray(data.customGroupTitles) ? data.customGroupTitles : [];
+      state.selectedMember = null;
+      renderAll();
+    }
+
+    function undo() {
+      if (!state.history.length) return;
+      state.future.push(captureRandomizationSnapshot());
+      const prev = state.history.pop();
+      restoreRandomizationSnapshot(prev);
+      updateHistoryButtons();
+      showToast("Ångrade senaste slumpning");
+    }
+
+    function redo() {
+      if (!state.future.length) return;
+      state.history.push(captureRandomizationSnapshot());
+      const next = state.future.pop();
+      restoreRandomizationSnapshot(next);
+      updateHistoryButtons();
+      showToast("Gjorde om slumpning");
+    }
+
+    function updateHistoryButtons() {
+      undoBtnEl.disabled = state.history.length === 0;
+      redoBtnEl.disabled = state.future.length === 0;
+    }
+
+    // =========================================================================
+    // HELPER: ENSURE ASSIGNED LEADERS STAY AT TOP OF THEIR GROUP
+    // =========================================================================
+    function orderGroupMembersWithLeaderTop(members, groupIndex) {
+      const targetLeaderNum = String(groupIndex + 1);
+      const leaderIndex = members.findIndex(name => {
+        const rule = state.studentRules[name];
+        return rule && String(rule.leaderGroup || "") === targetLeaderNum;
+      });
+      if (leaderIndex > 0) {
+        const copy = [...members];
+        const [leader] = copy.splice(leaderIndex, 1);
+        copy.unshift(leader);
+        return copy;
+      }
+      return members;
+    }
+
+    // =========================================================================
+    // RENDER AUTO-SCALING GROUP SQUARES IN VIEWBOX
+    // =========================================================================
+    function computeBestGridDimensions(count, containerW, containerH) {
+      if (count <= 1) return { cols: 1, rows: 1 };
+      let bestCols = 1;
+      let bestScore = -Infinity;
+
+      for (let cols = 1; cols <= count; cols++) {
+        const rows = Math.ceil(count / cols);
+        const cellW = containerW / cols;
+        const cellH = containerH / rows;
+        const aspect = Math.min(cellW / Math.max(1, cellH), cellH / Math.max(1, cellW));
+        const emptySlotsPenalty = (cols * rows - count) * 0.04;
+        const score = aspect - emptySlotsPenalty;
+        if (score > bestScore) {
+          bestScore = score;
+          bestCols = cols;
+        }
+      }
+      return { cols: bestCols, rows: Math.ceil(count / bestCols) };
+    }
+
+    function renderAll() {
+      // Swap/move indicator pill (hidden in projector mode)
+      if (state.selectedMember && !state.projectorMode) {
+        const grp = state.groups[state.selectedMember.groupIdx];
+        const stName = grp && grp.members[state.selectedMember.memberIdx];
+        if (stName) {
+          swapHintTextEl.textContent = `Valde ${stName} — klicka på en elev för att byta plats eller i en annan grupp för att flytta`;
+          swapHintPillEl.classList.add("visible");
+        } else {
+          state.selectedMember = null;
+          swapHintPillEl.classList.remove("visible");
+        }
+      } else {
+        swapHintPillEl.classList.remove("visible");
+      }
+
+      groupsStageEl.innerHTML = "";
+
+      if (!state.groups || state.groups.length === 0) {
+        groupsStageEl.style.display = "flex";
+        groupsStageEl.innerHTML = `
+          <div class="groups-empty-state">
+            <strong>Inga grupper slumpade ännu</strong>
+            <span>Klistra in elevnamn i sidopanelen, välj antal <em>Grupper</em> eller <em>Antal</em> och klicka på <em>Slumpa grupper</em>.</span>
+          </div>
+        `;
+        return;
+      }
+
+      groupsStageEl.style.display = "grid";
+      const rect = groupsStageEl.getBoundingClientRect();
+      const { cols, rows } = computeBestGridDimensions(
+        state.groups.length,
+        rect.width || 900,
+        rect.height || 620
+      );
+
+      groupsStageEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      groupsStageEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+      // --- TWEAK THESE CONSTANTS TO ADJUST SIZING ---
+      const DEFAULT_FONT_PX = 16;   // Your default font size when there is plenty of space
+      const MIN_SINGLE_COL_PX = 13; // Switch to 2 columns if 1 column would shrink below this
+      const MIN_FONT_PX = 11;       // Absolute smallest font size allowed
+      // ----------------------------------------------
+
+      const stageH = rect.height || 620;
+      const gridGap = 14;
+      const cardHeight = (stageH - gridGap * (rows - 1)) / rows;
+      const headerFontPx = rows >= 4 ? 13 : rows === 3 ? 14 : 15.5;
+      const headerHeight = headerFontPx + 18;
+      const availableBodyHeight = Math.max(40, cardHeight - headerHeight - 20); // minus header & top/bottom padding
+      const maxMembersInAnyGroup = state.groups.reduce((m, g) => Math.max(m, g.members.length), 1);
+
+      // Calculate how tall each row can be in 1 column
+      const rowGap = 6;
+      const singleColRowHeight = (availableBodyHeight - rowGap * (maxMembersInAnyGroup - 1)) / maxMembersInAnyGroup;
+      const singleColFont = (singleColRowHeight - 8) / 1.25;
+
+      // Decide whether to use 2 columns
+      const useTwoColumns = maxMembersInAnyGroup >= 4 && singleColFont < MIN_SINGLE_COL_PX;
+      const effectiveRowsPerCol = useTwoColumns ? Math.ceil(maxMembersInAnyGroup / 2) : maxMembersInAnyGroup;
+      const effectiveGap = useTwoColumns ? 4 : rowGap;
+
+      const effectiveRowHeight = (availableBodyHeight - effectiveGap * (effectiveRowsPerCol - 1)) / effectiveRowsPerCol;
+      const fittedFont = (effectiveRowHeight - 6) / 1.25;
+
+      // Keep DEFAULT_FONT_PX until rows fill the box, then scale down smoothly
+      const memberFontPx = Math.max(MIN_FONT_PX, Math.min(DEFAULT_FONT_PX, fittedFont));
+      const rowPadY = memberFontPx >= 15 ? 5 : memberFontPx >= 13 ? 4 : 2;
+
+      state.groups.forEach((grp, gIdx) => {
+        // Ensure assigned leader is always at top of the list
+        grp.members = orderGroupMembersWithLeaderTop(grp.members, gIdx);
+
+        const card = document.createElement("div");
+        card.className = "group-card";
+
+        // Clicking anywhere inside another group's box moves the selected student there
+        if (!state.projectorMode) {
+          card.addEventListener("click", (e) => {
+            if (e.target.closest(".group-member-row") || e.target.closest(".group-title-text") || e.target.closest(".group-title-input")) {
+              return;
+            }
+            if (state.selectedMember) {
+              e.stopPropagation();
+              handleGroupBoxClick(gIdx);
+            }
+          });
+        }
+
+        const header = document.createElement("div");
+        header.className = "group-card-header";
+        header.style.fontSize = `${headerFontPx}px`;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "group-title-text";
+        titleEl.dataset.groupIdx = gIdx;
+        titleEl.textContent = grp.title || getGroupTitle(gIdx);
+        if (!state.projectorMode) {
+          titleEl.title = "Klicka för att döpa om gruppen";
+          titleEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openGroupTitleEditor(gIdx, titleEl);
+          });
+        }
+
+        const countBadge = document.createElement("span");
+        countBadge.className = "group-count-badge";
+        countBadge.textContent = `${grp.members.length} st`;
+
+        header.appendChild(titleEl);
+        header.appendChild(countBadge);
+        card.appendChild(header);
+
+        const listEl = document.createElement("div");
+        listEl.className = `group-members-list${useTwoColumns && grp.members.length > 1 ? " two-columns" : ""}`;
+        if (useTwoColumns && grp.members.length > 1) {
+          listEl.style.gridTemplateRows = `repeat(${Math.ceil(grp.members.length / 2)}, auto)`;
+        }
+
+        if (grp.members.length === 0) {
+          const emptySlot = document.createElement("div");
+          emptySlot.className = "group-empty-slot";
+          emptySlot.textContent = "Tom grupp";
+          listEl.appendChild(emptySlot);
+        } else {
+          grp.members.forEach((studentName, mIdx) => {
+            const row = document.createElement("div");
+            const isSelected =
+              !state.projectorMode &&
+              state.selectedMember &&
+              state.selectedMember.groupIdx === gIdx &&
+              state.selectedMember.memberIdx === mIdx;
+            const isLeaderHighlighted = state.showGroupLeader && mIdx === 0;
+
+            row.className = `group-member-row${isSelected ? " swap-selected" : ""}${isLeaderHighlighted ? " leader-highlighted" : ""}`;
+            row.style.paddingTop = `${rowPadY}px`;
+            row.style.paddingBottom = `${rowPadY}px`;
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "member-name";
+            nameSpan.style.fontSize = `${memberFontPx}px`;
+            nameSpan.textContent = studentName;
+            row.appendChild(nameSpan);
+
+            if (!state.projectorMode) {
+              row.addEventListener("click", (e) => {
+                e.stopPropagation();
+                handleMemberClick(gIdx, mIdx);
+              });
+            }
+
+            listEl.appendChild(row);
+          });
+        }
+
+        card.appendChild(listEl);
+        groupsStageEl.appendChild(card);
+      });
+    }
+
+    function openGroupTitleEditor(groupIdx, titleEl) {
+      if (state.projectorMode || !titleEl) return;
+      const currentTitle = state.groups[groupIdx].title || getGroupTitle(groupIdx);
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "group-title-input";
+      input.value = currentTitle;
+      titleEl.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let nextGroupToEdit = null;
+      let isFinished = false;
+
+      // Detect single-click directly onto another group's title before blur rebuilds the DOM
+      const onGlobalMouseDown = (me) => {
+        const clickedTitle = me.target.closest(".group-title-text");
+        if (clickedTitle && clickedTitle.dataset.groupIdx !== undefined) {
+          me.preventDefault(); // Prevents focus loss issues while keeping click intent
+          nextGroupToEdit = parseInt(clickedTitle.dataset.groupIdx, 10);
+          input.blur();
+        }
+      };
+      document.addEventListener("mousedown", onGlobalMouseDown, true);
+
+      const commit = (cancelled = false) => {
+        if (isFinished) return;
+        isFinished = true;
+        document.removeEventListener("mousedown", onGlobalMouseDown, true);
+
+        if (!cancelled) {
+          const nextTitle = input.value.trim() || `Grupp ${groupIdx + 1}`;
+          state.customGroupTitles[groupIdx] = nextTitle;
+          if (state.groups[groupIdx]) {
+            state.groups[groupIdx].title = nextTitle;
+          }
+        }
+
+        renderAll();
+
+        if (nextGroupToEdit !== null && state.groups[nextGroupToEdit]) {
+          const targetEl = groupsStageEl.querySelector(`.group-title-text[data-group-idx="${nextGroupToEdit}"]`);
+          if (targetEl) {
+            openGroupTitleEditor(nextGroupToEdit, targetEl);
+          }
+        }
+      };
+
+      input.addEventListener("blur", () => commit(false), { once: true });
+
+      input.addEventListener("keydown", (ke) => {
+        if (ke.key === "Tab") {
+          ke.preventDefault();
+          const total = state.groups.length;
+          if (total > 1) {
+            nextGroupToEdit = ke.shiftKey
+              ? (groupIdx - 1 + total) % total
+              : (groupIdx + 1) % total;
+          }
+          input.blur();
+        } else if (ke.key === "Enter") {
+          ke.preventDefault();
+          input.blur();
+        } else if (ke.key === "Escape") {
+          ke.preventDefault();
+          commit(true);
+        }
+      });
+    }
+
+    function handleMemberClick(groupIdx, memberIdx) {
+      if (state.projectorMode) return;
+      if (!state.selectedMember) {
+        state.selectedMember = { groupIdx, memberIdx };
+        renderAll();
+        return;
+      }
+
+      const prev = state.selectedMember;
+      state.selectedMember = null;
+
+      if (prev.groupIdx === groupIdx && prev.memberIdx === memberIdx) {
+        renderAll();
+        return;
+      }
+
+      pushRandomizationHistory();
+
+      const nameA = state.groups[prev.groupIdx].members[prev.memberIdx];
+      const nameB = state.groups[groupIdx].members[memberIdx];
+      state.groups[prev.groupIdx].members[prev.memberIdx] = nameB;
+      state.groups[groupIdx].members[memberIdx] = nameA;
+
+      renderAll();
+      showToast(`Bytte plats på ${nameA} och ${nameB}`);
+    }
+
+    function handleGroupBoxClick(targetGroupIdx) {
+      if (state.projectorMode || !state.selectedMember) return;
+      const prev = state.selectedMember;
+      state.selectedMember = null;
+
+      if (prev.groupIdx === targetGroupIdx) {
+        renderAll();
+        return;
+      }
+
+      pushRandomizationHistory();
+
+      const [movedName] = state.groups[prev.groupIdx].members.splice(prev.memberIdx, 1);
+      if (movedName) {
+        state.groups[targetGroupIdx].members.push(movedName);
+        const targetTitle = state.groups[targetGroupIdx].title || getGroupTitle(targetGroupIdx);
+        renderAll();
+        showToast(`Flyttade ${movedName} till ${targetTitle}`);
+      } else {
+        renderAll();
+      }
+    }
+
+    // Clicking empty background outside group cards deselects active student
+    workspaceEl.addEventListener("click", (e) => {
+      if (state.projectorMode) return;
+      if (!e.target.closest(".group-card") && state.selectedMember) {
+        state.selectedMember = null;
+        renderAll();
+      }
+    });
+
+    // =========================================================================
+    // RANDOM GROUP GENERATOR (EVEN DISTRIBUTION, LEADERS AT TOP, RULES)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function computeGroupCapacities(totalStudentsToPlace, cfg) {
+      const numGroups = cfg.numGroups;
+      const capacities = new Array(numGroups).fill(0);
+      const effectiveTotal = Number.isFinite(cfg.maxPerGroup)
+        ? Math.min(totalStudentsToPlace, numGroups * cfg.maxPerGroup)
+        : totalStudentsToPlace;
+
+      const base = Math.floor(effectiveTotal / numGroups);
+      const extra = effectiveTotal % numGroups;
+      for (let g = 0; g < numGroups; g++) {
+        capacities[g] = base + (g < extra ? 1 : 0);
+      }
+      return capacities;
+    }
+
+    function scoreGroupAssignment(groupBuckets) {
+      let penalty = 0;
+      const studentToGroup = new Map();
+
+      groupBuckets.forEach((members, gIdx) => {
+        members.forEach(st => studentToGroup.set(st, gIdx));
+      });
+
+      const entries = [...studentToGroup.entries()];
+
+      // Check Group Leader assignment (leaderGroup is 1-based group index)
+      for (const [name, gIdx] of entries) {
+        const rule = state.studentRules[name];
+        if (rule && rule.leaderGroup) {
+          const targetIdx = parseInt(rule.leaderGroup, 10) - 1;
+          if (Number.isFinite(targetIdx) && targetIdx >= 0 && targetIdx < groupBuckets.length) {
+            if (gIdx !== targetIdx) penalty += 2000;
+          }
+        }
+      }
+
+      // Check Together # and Separate # constraints
+      for (let i = 0; i < entries.length; i++) {
+        for (let j = i + 1; j < entries.length; j++) {
+          const [n1, g1] = entries[i];
+          const [n2, g2] = entries[j];
+          const r1 = state.studentRules[n1] || {};
+          const r2 = state.studentRules[n2] || {};
+
+          if (r1.together && r2.together && String(r1.together) === String(r2.together)) {
+            if (g1 !== g2) penalty += 300;
+          }
+
+          if (r1.separate && r2.separate && String(r1.separate) === String(r2.separate)) {
+            if (g1 === g2) penalty += 500;
+          }
+        }
+      }
+
+      return penalty;
+    }
+
+    function runRandomizeGroups() {
+      const names = parseStudentNames();
+      if (names.length === 0) {
+        showToast("Skriv in elevnamn i listan först");
+        return;
+      }
+
+      const cfg = getGroupConfiguration(names.length);
+      const hasOverflow = Number.isFinite(cfg.totalCapacity) && names.length > cfg.totalCapacity;
+      const placeableCount = Math.min(names.length, cfg.totalCapacity);
+
+      pushRandomizationHistory();
+      state.selectedMember = null;
+
+      const capacities = computeGroupCapacities(placeableCount, cfg);
+
+      // Separate pinned group leaders (if assigned to a valid group number within range)
+      const pinnedLeadersByGroup = new Map();
+      const pinnedNames = new Set();
+
+      names.forEach(name => {
+        const rule = state.studentRules[name];
+        if (rule && rule.leaderGroup) {
+          const targetIdx = parseInt(rule.leaderGroup, 10) - 1;
+          if (
+            Number.isFinite(targetIdx) &&
+            targetIdx >= 0 &&
+            targetIdx < cfg.numGroups &&
+            capacities[targetIdx] > 0 &&
+            !pinnedLeadersByGroup.has(targetIdx)
+          ) {
+            pinnedLeadersByGroup.set(targetIdx, name);
+            pinnedNames.add(name);
+          }
+        }
+      });
+
+      const unpinnedNames = names.filter(n => !pinnedNames.has(n));
+      const openSlotsNeeded = Math.max(0, placeableCount - pinnedNames.size);
+
+      let bestBuckets = null;
+      let bestScore = Infinity;
+      const iterations = 600;
+
+      for (let iter = 0; iter < iterations; iter++) {
+        const shuffledPool = shuffleArray(unpinnedNames).slice(0, openSlotsNeeded);
+        const buckets = Array.from({ length: cfg.numGroups }, () => []);
+
+        pinnedLeadersByGroup.forEach((leaderName, gIdx) => {
+          buckets[gIdx].push(leaderName);
+        });
+
+        let cursor = 0;
+        for (let g = 0; g < cfg.numGroups; g++) {
+          while (buckets[g].length < capacities[g] && cursor < shuffledPool.length) {
+            buckets[g].push(shuffledPool[cursor]);
+            cursor += 1;
+          }
+        }
+
+        const sc = scoreGroupAssignment(buckets);
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestBuckets = buckets;
+          if (bestScore === 0) break;
+        }
+      }
+
+      state.groups = bestBuckets.map((members, idx) => {
+        const leaderName = pinnedLeadersByGroup.get(idx);
+        let orderedMembers;
+        if (leaderName && members.includes(leaderName)) {
+          const others = shuffleArray(members.filter(m => m !== leaderName));
+          orderedMembers = [leaderName, ...others];
+        } else {
+          orderedMembers = shuffleArray(members);
+        }
+
+        return {
+          index: idx,
+          title: getGroupTitle(idx),
+          members: orderedMembers
+        };
+      });
+
+      renderAll();
+
+      if (hasOverflow) {
+        const unplaced = names.length - placeableCount;
+        showToast(
+          `Varning: Fler elever (${names.length}) än gruppplatser (${cfg.totalCapacity})! ${unplaced} elever fick ingen grupp.`,
+          true
+        );
+      } else {
+        const activeGroupCount = state.groups.filter(g => g.members.length > 0).length;
+        showToast(`Slumpade ${placeableCount} elever i ${activeGroupCount} grupper`);
+      }
+    }
+
+    document.getElementById("randomizeBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      runRandomizeGroups();
+    });
+
+    document.getElementById("projectorRandomizeBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      runRandomizeGroups();
+    });
+
+    undoBtnEl.addEventListener("click", (e) => { e.currentTarget.blur(); undo(); });
+    redoBtnEl.addEventListener("click", (e) => { e.currentTarget.blur(); redo(); });
+
+    // =========================================================================
+    // INPUT LISTENERS, 1-9 QUICK DROPDOWNS & MERGE NAMES HELPER
+    // =========================================================================
+    groupNameInputEl.addEventListener("input", () => {
+      state.groupName = groupNameInputEl.value;
+    });
+
+    function sanitizeNumericInputEl(el) {
+      const cleaned = String(el.value || "").replace(/[^0-9]/g, "");
+      if (el.value !== cleaned) el.value = cleaned;
+    }
+
+    groupCountInputEl.addEventListener("input", () => {
+      sanitizeNumericInputEl(groupCountInputEl);
+      state.groupCount = getParsedGroupCount();
+      sanitizeLeaderAssignments();
+      updateStudentCount();
+    });
+
+    groupSizeInputEl.addEventListener("input", () => {
+      sanitizeNumericInputEl(groupSizeInputEl);
+      state.groupSize = getParsedGroupSize();
+      sanitizeLeaderAssignments();
+      updateStudentCount();
+    });
+
+    function setupNumberQuickMenu(inputEl, btnEl, menuEl, includeBlankOption, onValueApplied) {
+      menuEl.innerHTML = "";
+      if (includeBlankOption) {
+        const blankItem = document.createElement("button");
+        blankItem.type = "button";
+        blankItem.className = "num-quick-item";
+        blankItem.innerHTML = "&nbsp;";
+        blankItem.title = "Automatisk fördelning";
+        blankItem.addEventListener("click", (e) => {
+          e.stopPropagation();
+          inputEl.value = "";
+          menuEl.classList.remove("open");
+          onValueApplied();
+        });
+        menuEl.appendChild(blankItem);
+      }
+      for (let n = 1; n <= 9; n++) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "num-quick-item";
+        item.textContent = String(n);
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          inputEl.value = String(n);
+          menuEl.classList.remove("open");
+          onValueApplied();
+        });
+        menuEl.appendChild(item);
+      }
+
+      btnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !menuEl.classList.contains("open");
+        closeAllMetaDropdowns();
+        if (willOpen) menuEl.classList.add("open");
+      });
+
+      inputEl.addEventListener("focus", () => {
+        closeAllMetaDropdowns();
+        menuEl.classList.add("open");
+      });
+    }
+
+    setupNumberQuickMenu(
+      groupCountInputEl,
+      document.getElementById("groupCountQuickBtn"),
+      document.getElementById("groupCountQuickMenu"),
+      false,
+      () => {
+        state.groupCount = getParsedGroupCount();
+        sanitizeLeaderAssignments();
+        updateStudentCount();
+      }
+    );
+
+    setupNumberQuickMenu(
+      groupSizeInputEl,
+      document.getElementById("groupSizeQuickBtn"),
+      document.getElementById("groupSizeQuickMenu"),
+      true,
+      () => {
+        state.groupSize = getParsedGroupSize();
+        sanitizeLeaderAssignments();
+        updateStudentCount();
+      }
+    );
+
+    studentNamesInputEl.addEventListener("input", () => {
+      state.studentNamesText = studentNamesInputEl.value;
+      sanitizeLeaderAssignments();
+      updateStudentCount();
+    });
+
+    document.getElementById("mergeNamesYesBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const lines = parseStudentNames();
+      if (lines.length === 0) return;
+
+      const merged = [];
+      for (let i = 0; i < lines.length; i += 2) {
+        if (i + 1 < lines.length) {
+          merged.push(`${lines[i]} ${lines[i + 1]}`);
+        } else {
+          merged.push(lines[i]);
+        }
+      }
+      state.studentNamesText = merged.join("\n");
+      studentNamesInputEl.value = state.studentNamesText;
+      updateStudentCount();
+      showToast("Slog ihop namn");
+    });
+
+    // =========================================================================
+    // PRIVACY-GATED ADVANCED MODAL (VISA GRUPPLEDARE, TOGETHER #, SEPARATE #)
+    // =========================================================================
+    const advancedModalEl = document.getElementById("advancedModal");
+    const privacyGateViewEl = document.getElementById("privacyGateView");
+    const rulesTableViewEl = document.getElementById("rulesTableView");
+    const rulesTableContainerEl = document.getElementById("rulesTableContainer");
+
+    showGroupLeaderCheckboxEl.addEventListener("change", () => {
+      state.showGroupLeader = showGroupLeaderCheckboxEl.checked;
+      renderAll();
+    });
+
+    function getAvailableGroupCountForLeaders() {
+      const names = parseStudentNames();
+      return getGroupConfiguration(names.length).numGroups;
+    }
+
+    function sanitizeLeaderAssignments() {
+      const maxGroups = getAvailableGroupCountForLeaders();
+      const validNames = new Set(parseStudentNames());
+      const usedLeaders = new Set();
+
+      Object.keys(state.studentRules).forEach(st => {
+        if (!validNames.has(st)) {
+          delete state.studentRules[st];
+          return;
+        }
+        const lg = state.studentRules[st].leaderGroup;
+        if (lg) {
+          const num = parseInt(lg, 10);
+          if (!Number.isFinite(num) || num < 1 || num > maxGroups || usedLeaders.has(String(num))) {
+            state.studentRules[st].leaderGroup = "";
+          } else {
+            usedLeaders.add(String(num));
+          }
+        }
+      });
+    }
+
+    function buildRulesTable() {
+      sanitizeLeaderAssignments();
+      showGroupLeaderCheckboxEl.checked = state.showGroupLeader;
+      const names = parseStudentNames();
+      if (names.length === 0) {
+        rulesTableContainerEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;padding:12px 0;">Inga elever finns i elevlistan ännu. Lägg till namn i sidopanelen först.</p>`;
+        return;
+      }
+
+      const maxGroups = getAvailableGroupCountForLeaders();
+
+      const takenLeaderNums = new Set();
+      names.forEach(n => {
+        const r = state.studentRules[n];
+        if (r && r.leaderGroup) takenLeaderNums.add(String(r.leaderGroup));
+      });
+
+      let html = `
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Elev</th>
+              <th>Tillsammans #</th>
+              <th>Åtskilda #</th>
+              <th>Gruppledare</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      names.forEach(name => {
+        const rule = state.studentRules[name] || { together: "", separate: "", leaderGroup: "" };
+        const currentLeader = String(rule.leaderGroup || "");
+
+        let leaderOptionsHtml = `<option value="" ${!currentLeader ? "selected" : ""}>Ingen</option>`;
+        for (let gNum = 1; gNum <= maxGroups; gNum++) {
+          const gStr = String(gNum);
+          if (!takenLeaderNums.has(gStr) || currentLeader === gStr) {
+            const grpLabel = state.customGroupTitles[gNum - 1]
+              ? `${gNum} (${escapeHtml(state.customGroupTitles[gNum - 1])})`
+              : `Grupp ${gNum}`;
+            leaderOptionsHtml += `<option value="${gStr}" ${currentLeader === gStr ? "selected" : ""}>${grpLabel}</option>`;
+          }
+        }
+
+        html += `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(name)}</td>
+            <td><input class="rule-input" type="text" data-student="${escapeAttr(name)}" data-field="together" value="${escapeAttr(rule.together || "")}" placeholder="T.ex. 1" /></td>
+            <td><input class="rule-input" type="text" data-student="${escapeAttr(name)}" data-field="separate" value="${escapeAttr(rule.separate || "")}" placeholder="T.ex. 1" /></td>
+            <td>
+              <select class="rule-select" data-student="${escapeAttr(name)}" data-field="leaderGroup">
+                ${leaderOptionsHtml}
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      rulesTableContainerEl.innerHTML = html;
+
+      rulesTableContainerEl.querySelectorAll("[data-student]").forEach(el => {
+        el.addEventListener("input", () => {
+          const st = el.dataset.student;
+          const field = el.dataset.field;
+          if (!state.studentRules[st]) state.studentRules[st] = { together: "", separate: "", leaderGroup: "" };
+          state.studentRules[st][field] = el.value.trim();
+        });
+        el.addEventListener("change", () => {
+          const st = el.dataset.student;
+          const field = el.dataset.field;
+          if (!state.studentRules[st]) state.studentRules[st] = { together: "", separate: "", leaderGroup: "" };
+          state.studentRules[st][field] = el.value.trim();
+          if (field === "leaderGroup") {
+            buildRulesTable();
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("advancedBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      privacyGateViewEl.style.display = "flex";
+      rulesTableViewEl.style.display = "none";
+      advancedModalEl.classList.add("open");
+    });
+
+    document.getElementById("revealRulesBtn").addEventListener("click", () => {
+      privacyGateViewEl.style.display = "none";
+      rulesTableViewEl.style.display = "block";
+      buildRulesTable();
+    });
+
+    function closeAdvancedModal() {
+      advancedModalEl.classList.remove("open");
+    }
+
+    document.getElementById("closeAdvancedBtn").addEventListener("click", closeAdvancedModal);
+    document.getElementById("saveAdvancedBtn").addEventListener("click", closeAdvancedModal);
+    advancedModalEl.addEventListener("click", (e) => {
+      if (e.target === advancedModalEl) closeAdvancedModal();
+    });
+
+    document.getElementById("clearAdvancedPageBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      state.studentRules = {};
+      state.showGroupLeader = false;
+      showGroupLeaderCheckboxEl.checked = false;
+      if (rulesTableViewEl.style.display !== "none") {
+        buildRulesTable();
+      }
+      renderAll();
+      showToast("Tömde gruppregler för klassen");
+    });
+
+    // =========================================================================
+    // SHARED LOCALSTORAGE PERSISTENCE WITH SLUMPA BORDSPLACERING
+    // =========================================================================
+    function readStorageStore() {
+      const emptyStore = { classes: {}, classrooms: {}, groupPresets: {}, defaultLayout: null, lastVisited: null };
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyStore;
+        const parsed = JSON.parse(raw);
+        return {
+          classes: parsed && typeof parsed.classes === "object" && parsed.classes ? parsed.classes : {},
+          classrooms: parsed && typeof parsed.classrooms === "object" && parsed.classrooms ? parsed.classrooms : {},
+          groupPresets: parsed && typeof parsed.groupPresets === "object" && parsed.groupPresets ? parsed.groupPresets : {},
+          defaultLayout: parsed && typeof parsed.defaultLayout === "object" ? parsed.defaultLayout : null,
+          lastVisited: parsed && typeof parsed.lastVisited === "string" ? parsed.lastVisited : null
+        };
+      } catch (err) {
+        return emptyStore;
+      }
+    }
+
+    function writeStorageStore(store) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (err) {
+        showToast("Kunde inte spara i webbläsaren");
+      }
+    }
+
+    function saveClassToSharedStorage(clsName) {
+      const store = readStorageStore();
+      const prefix = `${clsName} \u2013 `;
+
+      const existingKeys = Object.keys(store.classes).filter(k => k.startsWith(prefix));
+      let targetKey = existingKeys.find(k => !k.endsWith("\u2013 ?")) || existingKeys[0];
+
+      if (!targetKey) {
+        const rm = state.loadedRoomName && state.loadedRoomName !== "?" ? state.loadedRoomName : "?";
+        targetKey = `${clsName} \u2013 ${rm}`;
+      }
+
+      const performSave = () => {
+        const latestStore = readStorageStore();
+        const existingEntry = latestStore.classes[targetKey];
+        const resolvedRoomName = existingEntry && existingEntry.roomName
+          ? existingEntry.roomName
+          : targetKey.slice(prefix.length);
+
+        const mergedRules = existingEntry && existingEntry.studentRules
+          ? JSON.parse(JSON.stringify(existingEntry.studentRules))
+          : {};
+        Object.keys(state.studentRules).forEach(st => {
+          mergedRules[st] = {
+            ...(mergedRules[st] || {}),
+            together: state.studentRules[st].together || "",
+            separate: state.studentRules[st].separate || "",
+            leaderGroup: state.studentRules[st].leaderGroup || ""
+          };
+        });
+
+        const basePayload = existingEntry
+          ? { ...existingEntry }
+          : {
+              schemaVersion: 1,
+              roomName: resolvedRoomName,
+              room: { x: 0, y: 0, width: 800, height: 800 },
+              items: [],
+              groups: []
+            };
+
+        basePayload.savedAt = new Date().toISOString();
+        basePayload.groupName = clsName;
+        basePayload.roomName = resolvedRoomName;
+        basePayload.studentNamesText = state.studentNamesText;
+        basePayload.studentRules = mergedRules;
+
+        latestStore.classes[targetKey] = basePayload;
+        writeStorageStore(latestStore);
+        renderDropdownLists();
+        showToast(`Sparade "${targetKey}"`);
+      };
+
+      if (Object.prototype.hasOwnProperty.call(store.classes, targetKey)) {
+        openOverwriteModal(
+          `Det finns redan en sparad klass med namnet "${targetKey}". Vill du ersätta den?`,
+          performSave
+        );
+      } else {
+        performSave();
+      }
+    }
+
+    function loadClassFromSharedStorage(saveKey) {
+      const store = readStorageStore();
+      const entry = store.classes[saveKey];
+      if (!entry) return;
+
+      const parsedGroupName = typeof entry.groupName === "string" && entry.groupName.trim()
+        ? entry.groupName.trim()
+        : saveKey.split(" \u2013 ")[0];
+
+      state.groupName = parsedGroupName;
+      state.loadedRoomName = typeof entry.roomName === "string" ? entry.roomName : "?";
+      state.studentNamesText = typeof entry.studentNamesText === "string" ? entry.studentNamesText : "";
+
+      const loadedRules = {};
+      if (entry.studentRules && typeof entry.studentRules === "object") {
+        Object.keys(entry.studentRules).forEach(st => {
+          const r = entry.studentRules[st] || {};
+          loadedRules[st] = {
+            together: r.together || "",
+            separate: r.separate || "",
+            leaderGroup: r.leaderGroup || ""
+          };
+        });
+      }
+      state.studentRules = loadedRules;
+      state.selectedMember = null;
+      state.history = [];
+      state.future = [];
+      updateHistoryButtons();
+
+      groupNameInputEl.value = state.groupName;
+      studentNamesInputEl.value = state.studentNamesText;
+      sanitizeLeaderAssignments();
+      updateStudentCount();
+      renderAll();
+      showToast(`Laddade ${saveKey}`);
+    }
+
+    // Dropdown Open / Close Management
+    const classDropdownBtnEl = document.getElementById("classDropdownBtn");
+    const classDropdownMenuEl = document.getElementById("classDropdownMenu");
+    const siteNavBtnEl = document.getElementById("siteNavBtn");
+    const siteNavMenuEl = document.getElementById("siteNavMenu");
+    const grupperPresetBtnEl = document.getElementById("grupperPresetBtn");
+    const antalPresetBtnEl = document.getElementById("antalPresetBtn");
+    const presetDropdownMenuEl = document.getElementById("presetDropdownMenu");
+
+    function closeAllMetaDropdowns() {
+      siteNavMenuEl.classList.remove("open");
+      siteNavBtnEl.setAttribute("aria-expanded", "false");
+      classDropdownMenuEl.classList.remove("open");
+      classDropdownBtnEl.setAttribute("aria-expanded", "false");
+      presetDropdownMenuEl.classList.remove("open");
+      grupperPresetBtnEl.setAttribute("aria-expanded", "false");
+      antalPresetBtnEl.setAttribute("aria-expanded", "false");
+      const gcMenu = document.getElementById("groupCountQuickMenu");
+      const gsMenu = document.getElementById("groupSizeQuickMenu");
+      if (gcMenu) gcMenu.classList.remove("open");
+      if (gsMenu) gsMenu.classList.remove("open");
+    }
+
+    function renderDropdownLists() {
+      const store = readStorageStore();
+
+      // Saved Classes (shared with Slumpa Bordsplacering)
+      const savedClassesListEl = document.getElementById("savedClassesList");
+      savedClassesListEl.innerHTML = "";
+      const classNames = Object.keys(store.classes).sort((a, b) => a.localeCompare(b, "sv"));
+      if (classNames.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "dropdown-empty";
+        empty.textContent = "Inga sparade klasser";
+        savedClassesListEl.appendChild(empty);
+      } else {
+        classNames.forEach(saveName => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dropdown-item";
+          btn.textContent = saveName;
+          btn.title = saveName;
+          btn.addEventListener("click", () => {
+            closeAllMetaDropdowns();
+            loadClassFromSharedStorage(saveName);
+          });
+          savedClassesListEl.appendChild(btn);
+        });
+      }
+
+      // Saved Group Presets (shared between Grupper & Antal triggers)
+      const savedPresetsListEl = document.getElementById("savedPresetsList");
+      savedPresetsListEl.innerHTML = "";
+      const presetNames = Object.keys(store.groupPresets).sort((a, b) => a.localeCompare(b, "sv"));
+      if (presetNames.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "dropdown-empty";
+        empty.textContent = "Inga sparade inställningar";
+        savedPresetsListEl.appendChild(empty);
+      } else {
+        presetNames.forEach(presetKey => {
+          const preset = store.groupPresets[presetKey];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dropdown-item";
+          const detailParts = [];
+          if (preset.groupCount) detailParts.push(`${preset.groupCount} gr`);
+          if (preset.groupSize) detailParts.push(`antal ${preset.groupSize}`);
+          const suffix = detailParts.length ? ` (${detailParts.join(", ")})` : "";
+          btn.textContent = `${presetKey}${suffix}`;
+          btn.title = `${presetKey}${suffix}`;
+          btn.addEventListener("click", () => {
+            closeAllMetaDropdowns();
+            applyGroupPreset(presetKey, preset);
+          });
+          savedPresetsListEl.appendChild(btn);
+        });
+      }
+    }
+
+    function applyGroupPreset(presetKey, preset) {
+      if (!preset) return;
+      state.groupCount = preset.groupCount || 0;
+      state.groupSize = preset.groupSize || null;
+      groupCountInputEl.value = state.groupCount > 0 ? String(state.groupCount) : "";
+      groupSizeInputEl.value = state.groupSize !== null ? String(state.groupSize) : "";
+      state.customGroupTitles = Array.isArray(preset.customGroupTitles) ? [...preset.customGroupTitles] : [];
+
+      state.groups.forEach((g, idx) => {
+        g.title = getGroupTitle(idx);
+      });
+
+      sanitizeLeaderAssignments();
+      updateStudentCount();
+      renderAll();
+      showToast(`Laddade "${presetKey}"`);
+    }
+
+    classDropdownBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !classDropdownMenuEl.classList.contains("open");
+      closeAllMetaDropdowns();
+      if (willOpen) {
+        renderDropdownLists();
+        classDropdownMenuEl.classList.add("open");
+        classDropdownBtnEl.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    function togglePresetDropdown(triggerBtn) {
+      const willOpen = !presetDropdownMenuEl.classList.contains("open");
+      closeAllMetaDropdowns();
+      if (willOpen) {
+        renderDropdownLists();
+        presetDropdownMenuEl.classList.add("open");
+        triggerBtn.setAttribute("aria-expanded", "true");
+      }
+    }
+
+    grupperPresetBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePresetDropdown(grupperPresetBtnEl);
+    });
+
+    antalPresetBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePresetDropdown(antalPresetBtnEl);
+    });
+
+    siteNavBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !siteNavMenuEl.classList.contains("open");
+      closeAllMetaDropdowns();
+      if (willOpen) {
+        siteNavMenuEl.classList.add("open");
+        siteNavBtnEl.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !e.target.closest("#siteNavWrap") &&
+        !e.target.closest("#classDropdownWrap") &&
+        !e.target.closest("#presetDropdownWrap") &&
+        !e.target.closest("#groupCountComboWrap") &&
+        !e.target.closest("#groupSizeComboWrap")
+      ) {
+        closeAllMetaDropdowns();
+      }
+    });
+
+    // Save Klass button
+    document.getElementById("saveClassMenuBtn").addEventListener("click", () => {
+      closeAllMetaDropdowns();
+      const cls = state.groupName.trim();
+      if (!cls) {
+        showToast("Fyll i namn på Klass innan du sparar");
+        groupNameInputEl.focus();
+        return;
+      }
+      saveClassToSharedStorage(cls);
+    });
+
+    // Save Group Preset Modal
+    const savePresetModalEl = document.getElementById("savePresetModal");
+    const presetTitleInputEl = document.getElementById("presetTitleInput");
+
+    document.getElementById("savePresetMenuBtn").addEventListener("click", () => {
+      closeAllMetaDropdowns();
+      presetTitleInputEl.value = "";
+      savePresetModalEl.classList.add("open");
+      setTimeout(() => presetTitleInputEl.focus(), 40);
+    });
+
+    function closeSavePresetModal() {
+      savePresetModalEl.classList.remove("open");
+    }
+
+    document.getElementById("closePresetModalBtn").addEventListener("click", closeSavePresetModal);
+    document.getElementById("cancelPresetBtn").addEventListener("click", closeSavePresetModal);
+    savePresetModalEl.addEventListener("click", (e) => {
+      if (e.target === savePresetModalEl) closeSavePresetModal();
+    });
+
+    document.getElementById("confirmPresetBtn").addEventListener("click", () => {
+      const title = presetTitleInputEl.value.trim();
+      if (!title) {
+        showToast("Skriv en titel för inställningen");
+        presetTitleInputEl.focus();
+        return;
+      }
+      closeSavePresetModal();
+
+      const store = readStorageStore();
+      const performSave = () => {
+        const latestStore = readStorageStore();
+        const titlesToSave = [];
+        const maxLen = Math.max(state.customGroupTitles.length, state.groups.length, getParsedGroupCount());
+        for (let i = 0; i < maxLen; i++) {
+          titlesToSave.push(
+            (state.groups[i] && state.groups[i].title) || state.customGroupTitles[i] || `Grupp ${i + 1}`
+          );
+        }
+
+        latestStore.groupPresets[title] = {
+          groupCount: getParsedGroupCount(),
+          groupSize: getParsedGroupSize(),
+          customGroupTitles: titlesToSave,
+          savedAt: new Date().toISOString()
+        };
+        writeStorageStore(latestStore);
+        renderDropdownLists();
+        showToast(`Sparade gruppinställning "${title}"`);
+      };
+
+      if (Object.prototype.hasOwnProperty.call(store.groupPresets, title)) {
+        openOverwriteModal(
+          `Det finns redan en sparad gruppinställning med namnet "${title}". Vill du ersätta den?`,
+          performSave
+        );
+      } else {
+        performSave();
+      }
+    });
+
+    presetTitleInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("confirmPresetBtn").click();
+      } else if (e.key === "Escape") {
+        closeSavePresetModal();
+      }
+    });
+
+    // =========================================================================
+    // OVERWRITE, CLEAR ALL & SELECTIVE CLEAR LIST MODALS
+    // =========================================================================
+    const overwriteModalEl = document.getElementById("overwriteModal");
+    const overwritePromptTextEl = document.getElementById("overwritePromptText");
+    let pendingOverwriteAction = null;
+
+    function openOverwriteModal(message, onConfirm) {
+      overwritePromptTextEl.textContent = message;
+      pendingOverwriteAction = onConfirm;
+      overwriteModalEl.classList.add("open");
+    }
+
+    function closeOverwriteModal() {
+      overwriteModalEl.classList.remove("open");
+      pendingOverwriteAction = null;
+    }
+
+    document.getElementById("closeOverwriteXBtn").addEventListener("click", closeOverwriteModal);
+    document.getElementById("cancelOverwriteBtn").addEventListener("click", closeOverwriteModal);
+    document.getElementById("confirmOverwriteBtn").addEventListener("click", () => {
+      if (typeof pendingOverwriteAction === "function") pendingOverwriteAction();
+      closeOverwriteModal();
+    });
+    overwriteModalEl.addEventListener("click", (e) => {
+      if (e.target === overwriteModalEl) closeOverwriteModal();
+    });
+
+    // Clear All Modal
+    const clearAllModalEl = document.getElementById("clearAllModal");
+    const clearAllSelectAllEl = document.getElementById("clearAllSelectAll");
+    const clearAllTableBodyEl = document.getElementById("clearAllTableBody");
+
+    function syncClearAllHeaderCheckbox() {
+      const boxes = Array.from(clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]'));
+      const checkedCount = boxes.filter(b => b.checked).length;
+      clearAllSelectAllEl.checked = checkedCount === boxes.length && boxes.length > 0;
+      clearAllSelectAllEl.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+    }
+
+    function openClearAllModal() {
+      clearAllSelectAllEl.checked = false;
+      clearAllSelectAllEl.indeterminate = false;
+      clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+      });
+      clearAllModalEl.classList.add("open");
+    }
+
+    function closeClearAllModal() {
+      clearAllModalEl.classList.remove("open");
+    }
+
+    clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener("change", syncClearAllHeaderCheckbox);
+    });
+
+    clearAllSelectAllEl.addEventListener("change", () => {
+      const checked = clearAllSelectAllEl.checked;
+      clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = checked;
+      });
+      clearAllSelectAllEl.indeterminate = false;
+    });
+
+    document.getElementById("closeClearAllXBtn").addEventListener("click", closeClearAllModal);
+    document.getElementById("cancelClearAllBtn").addEventListener("click", closeClearAllModal);
+    clearAllModalEl.addEventListener("click", (e) => {
+      if (e.target === clearAllModalEl) closeClearAllModal();
+    });
+
+    document.getElementById("confirmClearAllBtn").addEventListener("click", () => {
+      const selectedTargets = Array.from(clearAllTableBodyEl.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => cb.dataset.clearTarget);
+
+      if (selectedTargets.length === 0) {
+        closeClearAllModal();
+        return;
+      }
+
+      const store = readStorageStore();
+      let storeModified = false;
+
+      if (selectedTargets.includes("groups")) {
+        state.groups = [];
+        state.customGroupTitles = [];
+        state.selectedMember = null;
+        state.history = [];
+        state.future = [];
+        updateHistoryButtons();
+        renderAll();
+      }
+
+      if (selectedTargets.includes("classes")) {
+        store.classes = {};
+        storeModified = true;
+      }
+
+      if (selectedTargets.includes("groupPresets")) {
+        store.groupPresets = {};
+        storeModified = true;
+      }
+
+      if (selectedTargets.includes("advancedRules")) {
+        state.studentRules = {};
+        state.showGroupLeader = false;
+        showGroupLeaderCheckboxEl.checked = false;
+        renderAll();
+        if (store.classes && typeof store.classes === "object") {
+          Object.keys(store.classes).forEach(key => {
+            if (store.classes[key] && typeof store.classes[key] === "object") {
+              store.classes[key].studentRules = {};
+              storeModified = true;
+            }
+          });
+        }
+      }
+
+      if (storeModified) {
+        writeStorageStore(store);
+        renderDropdownLists();
+      }
+
+      closeClearAllModal();
+      showToast("Valda delar rensades");
+    });
+
+    document.getElementById("clearNamesBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const names = parseStudentNames();
+      if (names.length > 0) {
+        state.studentNamesText = "";
+        studentNamesInputEl.value = "";
+        state.groups = [];
+        state.selectedMember = null;
+        state.history = [];
+        state.future = [];
+        updateHistoryButtons();
+        updateStudentCount();
+        renderAll();
+        showToast("Elevlistan och grupper rensades");
+      } else {
+        openClearAllModal();
+      }
+    });
+
+    // Selective Clear List Modal (Classes or Group Presets)
+    const clearListModalEl = document.getElementById("clearListModal");
+    const clearListModalTitleEl = document.getElementById("clearListModalTitle");
+    const clearListColHeaderEl = document.getElementById("clearListColHeader");
+    const clearListSelectAllEl = document.getElementById("clearListSelectAll");
+    const clearListTableBodyEl = document.getElementById("clearListTableBody");
+    let activeClearListTarget = null;
+
+    function openClearListModal(targetType) {
+      const store = readStorageStore();
+      const dict = targetType === "classes" ? store.classes : store.groupPresets;
+      const keys = Object.keys(dict).sort((a, b) => a.localeCompare(b, "sv"));
+
+      if (keys.length === 0) {
+        showToast(targetType === "classes" ? "Det finns inga sparade klasser att rensa" : "Det finns inga sparade inställningar att rensa");
+        return;
+      }
+
+      activeClearListTarget = targetType;
+      clearListModalTitleEl.textContent = targetType === "classes" ? "Rensa sparade klasser" : "Rensa gruppinställningar";
+      clearListColHeaderEl.textContent = targetType === "classes" ? "Klass – Sal" : "Inställning";
+      clearListSelectAllEl.checked = true;
+      clearListSelectAllEl.indeterminate = false;
+      clearListTableBodyEl.innerHTML = "";
+
+      keys.forEach(key => {
+        const tr = document.createElement("tr");
+        const tdCheck = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = true;
+        cb.dataset.key = key;
+        cb.addEventListener("change", syncClearListHeaderCheckbox);
+        tdCheck.appendChild(cb);
+
+        const tdName = document.createElement("td");
+        tdName.style.fontWeight = "500";
+        tdName.textContent = key;
+
+        tr.appendChild(tdCheck);
+        tr.appendChild(tdName);
+        clearListTableBodyEl.appendChild(tr);
+      });
+
+      clearListModalEl.classList.add("open");
+    }
+
+    function syncClearListHeaderCheckbox() {
+      const boxes = Array.from(clearListTableBodyEl.querySelectorAll('input[type="checkbox"]'));
+      const checkedCount = boxes.filter(b => b.checked).length;
+      clearListSelectAllEl.checked = checkedCount === boxes.length && boxes.length > 0;
+      clearListSelectAllEl.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+    }
+
+    clearListSelectAllEl.addEventListener("change", () => {
+      const checked = clearListSelectAllEl.checked;
+      clearListTableBodyEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = checked;
+      });
+      clearListSelectAllEl.indeterminate = false;
+    });
+
+    function closeClearListModal() {
+      clearListModalEl.classList.remove("open");
+      activeClearListTarget = null;
+    }
+
+    document.getElementById("closeClearListXBtn").addEventListener("click", closeClearListModal);
+    document.getElementById("cancelClearListBtn").addEventListener("click", closeClearListModal);
+    clearListModalEl.addEventListener("click", (e) => {
+      if (e.target === clearListModalEl) closeClearListModal();
+    });
+
+    document.getElementById("confirmClearListBtn").addEventListener("click", () => {
+      if (!activeClearListTarget) return;
+      const store = readStorageStore();
+      const dict = activeClearListTarget === "classes" ? store.classes : store.groupPresets;
+      const toDelete = Array.from(clearListTableBodyEl.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => cb.dataset.key);
+
+      toDelete.forEach(k => {
+        delete dict[k];
+      });
+      writeStorageStore(store);
+      renderDropdownLists();
+      closeClearListModal();
+
+      if (toDelete.length > 0) {
+        showToast(`Rensade ${toDelete.length} sparade objekt`);
+      }
+    });
+
+    document.getElementById("clearClassesMenuBtn").addEventListener("click", () => {
+      closeAllMetaDropdowns();
+      openClearListModal("classes");
+    });
+
+    document.getElementById("clearPresetsMenuBtn").addEventListener("click", () => {
+      closeAllMetaDropdowns();
+      openClearListModal("groupPresets");
+    });
+
+    // =========================================================================
+    // SUMMER BREAK REMINDER, PROJECTOR MODE, HELP & KEYBOARD SHORTCUTS
+    // =========================================================================
+    const summerReminderModalEl = document.getElementById("summerReminderModal");
+
+    function closeSummerReminderModal() {
+      summerReminderModalEl.classList.remove("open");
+    }
+
+    document.getElementById("closeSummerXBtn").addEventListener("click", closeSummerReminderModal);
+    document.getElementById("keepListsBtn").addEventListener("click", closeSummerReminderModal);
+    summerReminderModalEl.addEventListener("click", (e) => {
+      if (e.target === summerReminderModalEl) closeSummerReminderModal();
+    });
+
+    document.getElementById("cleanListsBtn").addEventListener("click", () => {
+      closeSummerReminderModal();
+      openClearListModal("classes");
+    });
+
+    function checkSummerBreakAndUpdateLastVisited() {
+      const store = readStorageStore();
+      const now = new Date();
+      const aug1ThisYear = new Date(now.getFullYear(), 7, 1, 0, 0, 0, 0);
+      const mostRecentAug1 = now >= aug1ThisYear
+        ? aug1ThisYear
+        : new Date(now.getFullYear() - 1, 7, 1, 0, 0, 0, 0);
+
+      let shouldRemind = false;
+      if (store.lastVisited) {
+        const lastDate = new Date(store.lastVisited);
+        if (!Number.isNaN(lastDate.getTime()) && lastDate < mostRecentAug1 && Object.keys(store.classes).length > 0) {
+          shouldRemind = true;
+        }
+      }
+
+      store.lastVisited = now.toISOString();
+      writeStorageStore(store);
+
+      if (shouldRemind) {
+        summerReminderModalEl.classList.add("open");
+      }
+    }
+
+    // Projector Mode
+    function setProjectorMode(active) {
+      state.projectorMode = Boolean(active);
+      document.body.classList.toggle("projector-mode", state.projectorMode);
+      if (state.projectorMode) {
+        state.selectedMember = null;
+      }
+      renderAll();
+    }
+
+    document.getElementById("projectorBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      setProjectorMode(true);
+    });
+
+    document.getElementById("exitProjectorBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      setProjectorMode(false);
+    });
+
+    // Help Modal
+    const helpModalEl = document.getElementById("helpModal");
+
+    document.getElementById("helpBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      helpModalEl.classList.add("open");
+    });
+
+    function closeHelpModal() {
+      helpModalEl.classList.remove("open");
+    }
+
+    document.getElementById("closeHelpXBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeHelpModal();
+    });
+
+    helpModalEl.addEventListener("click", () => {
+      closeHelpModal();
+    });
+
+    // Keyboard Shortcuts (Undo / Redo randomization & Escape)
+    document.addEventListener("keydown", (e) => {
+      if (state.projectorMode) {
+        if (e.key === "Escape") setProjectorMode(false);
+        return;
+      }
+
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if (mod && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+      } else if (e.key === "Escape" && state.selectedMember) {
+        state.selectedMember = null;
+        renderAll();
+      }
+    });
+
+    // =========================================================================
+    // PRINT & ULTRA-SHARP SINGLE-PAGE PDF EXPORT (4X DPI)
+    // =========================================================================
+    function getFormattedDateYYMMDD() {
+      const d = new Date();
+      const yy = String(d.getFullYear()).slice(-2);
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function getBaseFilename() {
+      const g = (state.groupName || "Klass").trim().replace(/[^\wåäöÅÄÖ-]+/g, "_");
+      return `${g}_Grupper_${getFormattedDateYYMMDD()}`;
+    }
+
+    function prepareSinglePagePrint() {
+      const printHeaderEl = document.getElementById("printHeader");
+      const printGroupsGridEl = document.getElementById("printGroupsGrid");
+      const dynStyleEl = document.getElementById("dynamicPrintPageStyle");
+
+      const cls = state.groupName.trim();
+      const suffix = state.subjectText.trim() || "Grupper";
+      printHeaderEl.textContent = cls ? `${cls} — ${suffix}` : suffix;
+      printGroupsGridEl.innerHTML = "";
+
+      const count = Math.max(1, state.groups.length);
+      const { cols, rows } = computeBestGridDimensions(count, 1060, 700);
+      const isLandscape = cols >= rows;
+
+      dynStyleEl.textContent = `@page { size: A4 ${isLandscape ? "landscape" : "portrait"}; margin: 8mm; }`;
+      printGroupsGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      printGroupsGridEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+      state.groups.forEach((grp, gIdx) => {
+        grp.members = orderGroupMembersWithLeaderTop(grp.members, gIdx);
+
+        const card = document.createElement("div");
+        card.className = "group-card";
+
+        const header = document.createElement("div");
+        header.className = "group-card-header";
+        header.innerHTML = `
+          <div class="group-title-text">${escapeHtml(grp.title || getGroupTitle(gIdx))}</div>
+          <span class="group-count-badge">${grp.members.length} st</span>
+        `;
+        card.appendChild(header);
+
+        const listEl = document.createElement("div");
+        listEl.className = "group-members-list";
+        grp.members.forEach((studentName, mIdx) => {
+          const isLeaderHighlighted = state.showGroupLeader && mIdx === 0;
+          const row = document.createElement("div");
+          row.className = `group-member-row${isLeaderHighlighted ? " leader-highlighted" : ""}`;
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "member-name";
+          nameSpan.textContent = studentName;
+          row.appendChild(nameSpan);
+
+          listEl.appendChild(row);
+        });
+
+        card.appendChild(listEl);
+        printGroupsGridEl.appendChild(card);
+      });
+    }
+
+    document.getElementById("printBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      if (!state.groups || state.groups.length === 0) {
+        showToast("Slumpa grupper innan du skriver ut");
+        return;
+      }
+      prepareSinglePagePrint();
+      setTimeout(() => window.print(), 40);
+    });
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function renderGroupsToHighResCanvas(dpr = 4) {
+      const count = Math.max(1, state.groups.length);
+      const { cols, rows } = computeBestGridDimensions(count, 1080, 740);
+      const isLandscape = cols >= rows;
+
+      const logicalW = isLandscape ? 1120 : 794;
+      const logicalH = isLandscape ? 794 : 1120;
+      const margin = 32;
+      const headerH = 40;
+      const gap = 16;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(logicalW * dpr);
+      canvas.height = Math.round(logicalH * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, logicalW, logicalH);
+
+      const cls = state.groupName.trim();
+      const suffix = state.subjectText.trim() || "Grupper";
+      const titleText = cls ? `${cls} — ${suffix}` : suffix;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillText(titleText, margin, margin + 14);
+
+      const gridX = margin;
+      const gridY = margin + headerH;
+      const gridW = logicalW - margin * 2;
+      const gridH = logicalH - gridY - margin;
+
+      const cardW = (gridW - gap * (cols - 1)) / cols;
+      const cardH = (gridH - gap * (rows - 1)) / rows;
+      const cardHeaderH = 36;
+
+      state.groups.forEach((grp, idx) => {
+        grp.members = orderGroupMembersWithLeaderTop(grp.members, idx);
+
+        const c = idx % cols;
+        const r = Math.floor(idx / cols);
+        const x = gridX + c * (cardW + gap);
+        const y = gridY + r * (cardH + gap);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, x, y, cardW, cardH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        drawRoundRect(ctx, x, y, cardW, cardH, 10);
+        ctx.clip();
+        ctx.fillStyle = "#eef2ff";
+        ctx.fillRect(x, y, cardW, cardHeaderH);
+        ctx.strokeStyle = "#c7d2fe";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y + cardHeaderH);
+        ctx.lineTo(x + cardW, y + cardHeaderH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#3730a3";
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(grp.title || getGroupTitle(idx), x + 12, y + cardHeaderH / 2);
+
+        ctx.fillStyle = "#4f46e5";
+        ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${grp.members.length} st`, x + cardW - 12, y + cardHeaderH / 2);
+
+        const innerTop = y + cardHeaderH + 10;
+        const innerAvailH = cardH - cardHeaderH - 20;
+        const rowStep = Math.min(34, innerAvailH / Math.max(1, grp.members.length));
+        const rowH = Math.max(20, rowStep - 5);
+        const fontSize = Math.min(18, Math.max(11, rowH * 0.90));
+
+        grp.members.forEach((studentName, mIdx) => {
+          const ry = innerTop + mIdx * rowStep;
+
+          if (state.showGroupLeader && mIdx === 0) {
+            ctx.fillStyle = "#dcfce7";
+            drawRoundRect(ctx, x + 10, ry, cardW - 20, rowH, 6);
+            ctx.fill();
+            ctx.strokeStyle = "#86efac";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 10, ry + rowH);
+            ctx.lineTo(x + cardW - 10, ry + rowH);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = `600 ${fontSize.toFixed(1)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(studentName, x + 18, ry + rowH / 2);
+        });
+      });
+
+      return { canvas, isLandscape };
+    }
+
+    function exportGroupsToPdf() {
+      if (!state.groups || state.groups.length === 0) {
+        showToast("Slumpa grupper innan du laddar ner PDF");
+        return;
+      }
+
+      const { canvas, isLandscape } = renderGroupsToHighResCanvas(4);
+      const canvasW = canvas.width;
+      const canvasH = canvas.height;
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.98);
+      const base64 = dataUrl.split(",")[1];
+      const rawBin = atob(base64);
+      const imgBytes = new Uint8Array(rawBin.length);
+      for (let i = 0; i < rawBin.length; i++) imgBytes[i] = rawBin.charCodeAt(i);
+
+      const pageW = isLandscape ? 841.89 : 595.28;
+      const pageH = isLandscape ? 595.28 : 841.89;
+      const pageMargin = 20;
+      const availW = pageW - pageMargin * 2;
+      const availH = pageH - pageMargin * 2;
+      const fitScale = Math.min(availW / canvasW, availH / canvasH);
+      const drawW = canvasW * fitScale;
+      const drawH = canvasH * fitScale;
+      const drawX = (pageW - drawW) / 2;
+      const drawY = (pageH - drawH) / 2;
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let byteLength = 0;
+
+      function pushStr(str) {
+        const bytes = encoder.encode(str);
+        chunks.push(bytes);
+        byteLength += bytes.length;
+      }
+
+      function pushBytes(bytes) {
+        chunks.push(bytes);
+        byteLength += bytes.length;
+      }
+
+      pushStr("%PDF-1.4\n");
+
+      offsets.push(byteLength);
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      offsets.push(byteLength);
+      pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+      offsets.push(byteLength);
+      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+      offsets.push(byteLength);
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvasW} /Height ${canvasH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      pushBytes(imgBytes);
+      pushStr("\nendstream\nendobj\n");
+
+      const contentStream = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+      offsets.push(byteLength);
+      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+      const xrefOffset = byteLength;
+      pushStr(`xref\n0 ${offsets.length}\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let i = 1; i < offsets.length; i++) {
+        pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+
+      pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      const pdfBlob = new Blob(chunks, { type: "application/pdf" });
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${getBaseFilename()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Laddade ner ${getBaseFilename()}.pdf`);
+    }
+
+    document.getElementById("pdfBtn").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      exportGroupsToPdf();
+    });
+
+    // Initialize Application
+    window.addEventListener("resize", renderAll);
+    renderDropdownLists();
+    updateStudentCount();
+    renderAll();
+    checkSummerBreakAndUpdateLastVisited();
+  </script>
+</body>
+</html>
