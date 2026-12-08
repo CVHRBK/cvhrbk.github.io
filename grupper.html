@@ -1282,15 +1282,47 @@
         <input id="groupNameInput" class="meta-input" type="text" value="" placeholder="T.ex. EN5222670" />
 
         <!-- Grupper & Antal shared preset dropdown + 1-9 combo inputs -->
-        <label class="meta-label" for="groupCountInput">Grupper</label>
+        <div class="dropdown-anchor" id="presetDropdownWrap">
+          <button id="grupperPresetBtn" class="meta-trigger" type="button" aria-expanded="false" title="Välj eller spara gruppinställning">
+            <span>Grupper</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="presetDropdownMenu" class="meta-dropdown">
+            <button id="savePresetMenuBtn" class="dropdown-item save-action" type="button">Spara inställning</button>
+            <div class="dropdown-divider"></div>
+            <div id="savedPresetsList" class="dropdown-list"></div>
+            <div class="dropdown-divider"></div>
+            <button id="clearPresetsMenuBtn" class="dropdown-item clear-action" type="button">Rensa lista</button>
+          </div>
+        </div>
         <div class="num-combo-wrap" id="groupCountComboWrap">
-          <input id="groupCountInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="" title="Antal grupper (lämna tomt för att styra med Antal per grupp)" />
+          <input id="groupCountInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="" title="Antal grupper (välj 1–9 eller skriv valfritt tal)" />
           <button id="groupCountQuickBtn" class="num-combo-arrow" type="button" tabindex="-1" title="Välj 1–9" aria-label="Välj antal grupper 1–9">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
           <div id="groupCountQuickMenu" class="num-quick-menu"></div>
+        </div>
+
+        <div class="dropdown-anchor">
+          <button id="antalPresetBtn" class="meta-trigger" type="button" aria-expanded="false" title="Välj eller spara gruppinställning">
+            <span>Antal</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="num-combo-wrap" id="groupSizeComboWrap">
+          <input id="groupSizeInput" class="meta-input num-input" type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="" title="Antal elever per grupp (lämna tomt för automatisk fördelning)" />
+          <button id="groupSizeQuickBtn" class="num-combo-arrow" type="button" tabindex="-1" title="Välj 1–9" aria-label="Välj antal per grupp 1–9">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="groupSizeQuickMenu" class="num-quick-menu"></div>
         </div>
 
         <label class="meta-label" for="groupSizeInput">Antal</label>
@@ -1553,6 +1585,24 @@
     </div>
   </div>
 
+  <!-- Save Group Preset Modal -->
+  <div id="savePresetModal" class="modal-backdrop">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <span class="modal-title">Spara gruppinställning</span>
+        <button id="closePresetModalBtn" class="modal-close-x" type="button" aria-label="Stäng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label for="presetTitleInput" style="font-size:12.5px;font-weight:600;color:var(--text-main);">Titel på inställning</label>
+        <input id="presetTitleInput" class="text-input-full" type="text" placeholder="T.ex. 4-grupper eller Labbgrupper" />
+      </div>
+      <div class="modal-footer">
+        <button id="cancelPresetBtn" class="btn" type="button">Avbryt</button>
+        <button id="confirmPresetBtn" class="btn btn-primary" type="button">Spara</button>
+      </div>
+    </div>
+  </div>
+  
   <!-- Overwrite Confirmation Modal -->
   <div id="overwriteModal" class="modal-backdrop">
     <div class="modal-card small">
