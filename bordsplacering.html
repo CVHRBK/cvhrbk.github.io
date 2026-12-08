@@ -80,6 +80,56 @@
       font-size: 14px;
       color: var(--text-main);
       white-space: nowrap;
+      position: relative;
+    }
+
+    .brand-menu-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.1s;
+    }
+
+    .brand-menu-btn:hover,
+    .brand-menu-btn[aria-expanded="true"] {
+      background: var(--accent-hover);
+    }
+
+    .brand-menu-btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .nav-item-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropdown-item.nav-link {
+      justify-content: flex-start;
+      text-decoration: none;
+      gap: 9px;
+      padding: 7px 9px;
+    }
+
+    .dropdown-item.nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .brand-icon {
@@ -1401,16 +1451,44 @@
   <!-- Top Bar -->
   <header class="topbar">
     <div class="topbar-left">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
+      <div class="brand" id="siteNavWrap">
+        <button id="siteNavBtn" class="brand-menu-btn" type="button" aria-expanded="false" title="Byt verktyg / sida" aria-label="Byt verktyg / sida">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
+        </button>
+        <span>Slumpa Grupper</span>
+
+        <div id="siteNavMenu" class="meta-dropdown"> 
+
+  <!-- Menu items, add more links here. -->
+          
+          <a href="index.html" class="dropdown-item nav-link">
+            <span class="nav-item-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </span>
+            <span>Hem</span>
+          </a>
+
+  <!-- Just copy the block above and fix a new icon (EZ). -->
+
+          <a href="grupper.html" class="dropdown-item nav-link">
+            <span class="nav-item-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </span>
+            <span>Slumpa Grupper</span>
+          </a>
         </div>
-        <span>Slumpa Bordsplacering</span>
       </div>
 
       <div class="meta-group">
@@ -4533,25 +4611,40 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         : ITEM_DEFAULTS;
 
       if (typeof parsed.roomName === "string") state.roomName = parsed.roomName;
+
+      if (typeof parsed.roomName === "string" && parsed.roomName.trim() !== "?") {
+        state.roomName = parsed.roomName;
+      }
       if (!layoutOnly && typeof parsed.groupName === "string") state.groupName = parsed.groupName;
 
-      state.room = parsed.room && typeof parsed.room.width === "number"
-        ? { x: parsed.room.x || 0, y: parsed.room.y || 0, width: parsed.room.width, height: parsed.room.height }
-        : { x: 0, y: 0, width: 800, height: 800 };
+      const hasRoomItems = Array.isArray(parsed.items) && parsed.items.length > 0;
+      if (hasRoomItems || !layoutOnly && parsed.roomName !== "?") {
+        state.room = parsed.room && typeof parsed.room.width === "number"
+          ? { x: parsed.room.x || 0, y: parsed.room.y || 0, width: parsed.room.width, height: parsed.room.height }
+          : { x: 0, y: 0, width: 800, height: 800 };
 
-      state.items = Array.isArray(parsed.items)
-        ? parsed.items.map(it => {
-            const hydrated = hydrateItem(it, defaults);
-            if (layoutOnly && hydrated.type === "desk") {
-              hydrated.label = "";
-              hydrated.lockState = null;
-            }
-            return hydrated;
-          })
-        : [];
-      state.groups = Array.isArray(parsed.groups)
-        ? parsed.groups.map(g => ({ id: g.id, memberIds: [...(g.memberIds || [])], locked: true }))
-        : [];
+        state.items = Array.isArray(parsed.items)
+          ? parsed.items.map(it => {
+              const hydrated = hydrateItem(it, defaults);
+              if (layoutOnly && hydrated.type === "desk") {
+                hydrated.label = "";
+                hydrated.lockState = null;
+              }
+              return hydrated;
+            })
+          : [];
+        state.groups = Array.isArray(parsed.groups)
+          ? parsed.groups.map(g => ({ id: g.id, memberIds: [...(g.memberIds || [])], locked: true }))
+          : [];
+      } else if (!layoutOnly && parsed.roomName === "?") {
+        // Loaded a class-only entry from Slumpa Grupper: keep current classroom layout, clear old desk labels
+        state.items.forEach(it => {
+          if (it.type === "desk") {
+            it.label = "";
+            it.lockState = null;
+          }
+        });
+      }
 
       if (!layoutOnly) {
         state.studentNamesText = typeof parsed.studentNamesText === "string" ? parsed.studentNamesText : "";
@@ -4626,6 +4719,7 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       };
 
      if (includeStudentsAndRules) {
+        Object.assign(payload, state.extensions || {});
         payload.groupName = state.groupName;
         payload.studentNamesText = state.studentNamesText;
         payload.studentRules = JSON.parse(JSON.stringify(state.studentRules || {}));
@@ -4660,12 +4754,16 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
     }
 
     // Dropdown Open / Close Management
+    const siteNavBtnEl = document.getElementById("siteNavBtn");
+    const siteNavMenuEl = document.getElementById("siteNavMenu");
     const classDropdownBtnEl = document.getElementById("classDropdownBtn");
     const classDropdownMenuEl = document.getElementById("classDropdownMenu");
     const roomDropdownBtnEl = document.getElementById("roomDropdownBtn");
     const roomDropdownMenuEl = document.getElementById("roomDropdownMenu");
 
     function closeAllMetaDropdowns() {
+      siteNavMenuEl.classList.remove("open");
+      siteNavBtnEl.setAttribute("aria-expanded", "false");
       classDropdownMenuEl.classList.remove("open");
       classDropdownBtnEl.setAttribute("aria-expanded", "false");
       roomDropdownMenuEl.classList.remove("open");
@@ -4743,6 +4841,16 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
       }
     });
 
+    siteNavBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !siteNavMenuEl.classList.contains("open");
+      closeAllMetaDropdowns();
+      if (willOpen) {
+        siteNavMenuEl.classList.add("open");
+        siteNavBtnEl.setAttribute("aria-expanded", "true");
+      }
+    });
+
     roomDropdownBtnEl.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = !roomDropdownMenuEl.classList.contains("open");
@@ -4755,7 +4863,11 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest("#classDropdownWrap") && !e.target.closest("#roomDropdownWrap")) {
+      if (
+        !e.target.closest("#siteNavWrap") &&
+        !e.target.closest("#classDropdownWrap") &&
+        !e.target.closest("#roomDropdownWrap")
+      ) {
         closeAllMetaDropdowns();
       }
     });
@@ -4796,19 +4908,42 @@ if (snappedXLine !== null) guides.push({ type: "v", pos: snappedXLine });
         return;
       }
       const saveKey = `${cls} \u2013 ${rm}`;
+      const placeholderKey = `${cls} \u2013 ?`;
       const store = readStorageStore();
+
+      const hasExactMatch = Object.prototype.hasOwnProperty.call(store.classes, saveKey);
+      const hasPlaceholderMatch =
+        rm !== "?" && Object.prototype.hasOwnProperty.call(store.classes, placeholderKey);
 
       const performSave = () => {
         const latestStore = readStorageStore();
-        latestStore.classes[saveKey] = buildExportPayload(true);
+        const existingBase =
+          latestStore.classes[saveKey] ||
+          (hasPlaceholderMatch ? latestStore.classes[placeholderKey] : null) ||
+          {};
+
+        latestStore.classes[saveKey] = {
+          ...existingBase,
+          ...buildExportPayload(true)
+        };
+
+        if (hasPlaceholderMatch) {
+          delete latestStore.classes[placeholderKey];
+        }
+
         writeStorageStore(latestStore);
         renderDropdownLists();
         showToast(`Sparade "${saveKey}"`);
       };
 
-      if (Object.prototype.hasOwnProperty.call(store.classes, saveKey)) {
+      if (hasExactMatch) {
         openOverwriteModal(
           `Det finns redan en sparad klass med namnet "${saveKey}". Vill du ersätta den?`,
+          performSave
+        );
+      } else if (hasPlaceholderMatch) {
+        openOverwriteModal(
+          `Det finns en sparad klass utan sal ("${placeholderKey}"). Vill du ersätta den med "${saveKey}"?`,
           performSave
         );
       } else {
