@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         IST - Bildlista med elever
 // @description  Skapar en bildlista med för- och/eller efternamn i ett anpassningsbart rutnät (max 6x6).
-// @version      0.9.0
+// @version      1.0.0
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://github.com/CVHRBK/cvhrbk.github.io/
 // @match        https://*.ist.com/teacher/shell/*
 // @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/IST.png
 // @grant        none
-// @updateURL    
-// @downloadURL  
+// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Bildlista%20med%20elever.user.js
+// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Bildlista%20med%20elever.user.js
 // ==/UserScript==
 
 (function () {
