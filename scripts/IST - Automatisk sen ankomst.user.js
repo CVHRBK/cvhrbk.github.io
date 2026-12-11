@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         IST - Automatisk sen ankomst
-// @description  Ställer automatiskt in +15 min på "Sen ankomst/Ogiltig", eller valfri tid eller aktuell tid via inställningar (⚙️).
+// @description  Ställer automatiskt in +15 min på "Sen ankomst/Ogiltig", valfri tid eller aktuell tid via inställningar (⚙️).
 // @version      1.0.1
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://github.com/CVHRBK/cvhrbk.github.io/
@@ -265,9 +265,7 @@
         });
     }
 
-    /**
-     * Resets load states when navigating between views internally
-     */
+    //Resets load states when navigating between views internally
     function handleRouteReset() {
         initialLoadComplete = false;
         isInitialized = false;
@@ -288,9 +286,7 @@
 
     window.addEventListener('popstate', handleRouteReset);
 
-    /**
-     * Polls the DOM for the header container, handles initial row locking, then enables editing
-     */
+    //Polls the DOM for the header container, handles initial row locking, then enables editing
     function waitForElementAndStart() {
         const target = document.querySelector('.text-subtitle-1');
 
