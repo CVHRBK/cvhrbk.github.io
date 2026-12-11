@@ -3,7 +3,7 @@
 // @description  Ställer automatiskt in +15 min på "Sen ankomst/Ogiltig", valfri tid eller aktuell tid via inställningar (⚙️).
 // @version      1.0.2
 // @author       CVHRBK med hjälp av Gemini
-// @namespace    https://github.com/CVHRBK/cvhrbk.github.io/
+// @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
 // @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/icons/IST.png
 // @grant        none
