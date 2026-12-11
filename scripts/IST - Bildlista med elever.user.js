@@ -388,7 +388,7 @@
                 btn.className='d-print-none mr-2 v-btn v-btn--icon v-btn--round theme--light v-size--default primary--text';
                 btn.style.position='relative'; btn.title='Bättre alternativ';
                 btn.innerHTML=`<span class="v-btn__content">
-                <svg width="800" height="800" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:#000;stroke-linecap:round;stroke-linejoin:round}</style></defs><path class="a" d="M14.75 5.5v37M5.5 14.75h37m-18.5 0V42.5m9.25-27.75V42.5M14.75 24H42.5m-27.75 9.25H42.5"/><rect class="a" x="5.5" y="5.5" width="37" height="37" rx="2"/></svg>`;
+                <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" stroke-width="4"><defs><style>.a{fill:none;stroke:#007E94;stroke-linecap:round;stroke-linejoin:round}</style></defs><path class="a" d="M14.75 5.5v37M5.5 14.75h37m-18.5 0V42.5m9.25-27.75V42.5M14.75 24H42.5m-27.75 9.25H42.5"/><rect class="a" x="5.5" y="5.5" width="37" height="37" rx="2"/></svg>`;
 
                 const menu=document.createElement('div'); menu.id='cvhrbk-menu'; menu.className='v-list d-print-none v-sheet theme--light v-list--dense';
                 Object.assign(menu.style,{position:'absolute',top:'100%',right:'0px',marginTop:'0px',display:'none',minWidth:'200px',zIndex:2147483647,boxShadow:'rgba(0,0,0,0.2) 0px 2px 0px',borderRadius:'0px',background:'white',textAlign:'left'});
