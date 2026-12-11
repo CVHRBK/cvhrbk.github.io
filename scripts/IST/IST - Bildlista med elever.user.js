@@ -3,7 +3,7 @@
 // @description  Skapar en bildlista med för- och/eller efternamn i ett anpassningsbart rutnät (max 6x6).
 // @version      1.0.0
 // @author       CVHRBK med hjälp av Gemini
-// @namespace    https://github.com/CVHRBK/cvhrbk.github.io/
+// @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
 // @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/icons/IST.png
 // @grant        none
