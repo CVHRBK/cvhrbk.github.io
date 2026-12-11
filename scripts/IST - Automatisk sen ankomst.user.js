@@ -7,8 +7,8 @@
 // @match        https://*.ist.com/teacher/shell/*
 // @icon         https://*.ist.com/teacher/shell/favicon.ico
 // @grant        none
-// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/blob/33b408779d45ceaf3f226b8c7efda939bfc863b1/scripts/IST%20-%20Automatisk%20sen%20ankomst.user.js
-// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/blob/33b408779d45ceaf3f226b8c7efda939bfc863b1/scripts/IST%20-%20Automatisk%20sen%20ankomst.user.js
+// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Automatisk%20sen%20ankomst.user.js
+// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Automatisk%20sen%20ankomst.user.js
 // ==/UserScript==
 
 (function () {
