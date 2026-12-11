@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skript</title>
+    <style>
+        /* Smooth scrolling for anchor links */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Basic Reset and Typography */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0px 0px;
+            background-color: #f9f9f9;
+        }
+
+        /* Floating Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: #ffffff;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Offset anchor targets so they aren't hidden behind the sticky navbar */
+        [id] {
+            scroll-margin-top: 70px;
+        }
+
+        /* Header / Intro Section */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0px;
+            color: #111;
+        }
+
+        .anchor {
+        }
+
+        .intro-textbox {
+            background: #ffffff;
+            padding: 6px 6px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Row System */
+        .row {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            gap: 30px; /* Space between image and text */
+        }
+
+        .row-image {
+            flex: 1; /* Takes up 1 part of the space */
+            max-width: 350px;
+        }
+
+        .row-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .row-content {
+            flex: 1.5; /* Takes up slightly more space than the image */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .row-textbox {
+            margin-bottom: 20px;
+        }
+
+        .row-textbox h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .row-textbox p {
+            margin: 0;
+            color: #555;
+        }
+
+        /* Button Styling */
+        .btn {
+            display: inline-block;
+            background-color: #0969da; /* GitHub-style blue */
+            color: #ffffff;
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: #0550ae;
+        }
+
+        /* Target Section */
+        .destination-section {
+            margin-top: 80px;
+            padding: 40px;
+            background: #eef2f6;
+            border-radius: 8px;
+        }
+
+        /* Responsive design for mobile screens */
+        @media (max-width: 700px) {
+            .row {
+                flex-direction: column;
+                text-align: center;
+            }
+            .row-content {
+                align-items: center;
+            }
+            .row-image {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Navbar -->
+    <nav class="navbar">
+        <a href="#IST" class="btn">IST</a>
+        <a href="#IST-lärande" class="btn">IST Lärande</a>
+        <a href="#WebUntis" class="btn">WebUntis</a>
+        <a href="#Classroom" class="btn">Classroom</a>
+        <a href="#Toppen" class="btn">Toppen</a>
+    </nav>
+
+    <!-- Title and Intro Textbox -->
+    <header>
+        <div class="anchor" id="Toppen"></div>
+        <h1>Skript</h1>
+        <div class="intro-textbox">
+            <p>Detta är användarsript man kan installera i sin webbläsare för att ändra hur sidor fungerar. De kan dölja grejer man inte vill se, skapa knappar som gör saker eller möblera om bland innehållet. <br> De kräver att man har tillägget <a href="https://www.tampermonkey.net/">Tampermonkey</a> (eller liknande) i din webbläsare.<br><br>Skriptens kod finns tillgängligt här: <a href="https://github.com/CVHRBK/cvhrbk.github.io/tree/82d41926a5525839a72682fe6f25c8d97056581d/scripts">github.com/CVHRBK/…/scripts</a></p>
+        </div>
+    </header>
+
+    <!-- Main Row System -->
+    <main>
+
+        <!-- Anchor row -->
+
+    <header>
+        <div class="anchor" id="IST"></div>
+        <h2>IST</h2>
+    </header>
+      
+        <!-- End of anchor row -->
+      
+        <!-- Content row -->
+      
+        <div class="row">
+            <div class="row-image">
+                <img src="bilder/scripts/IST/automatisk-sen-ankomst.png" alt="automatisk-sen-ankomst">
+            </div>
+            <div class="row-content">
+                <div class="row-textbox">
+                    <p>Skapa klassrum och slumpa ut elever på olika platser. Verktyget har också inställningar för att hålla ihop eller isär elever, och att elever ska hamna i vissa delar av klassrummet.<br><br>Man kan även spara klassrum, placeringar och inställningar.</p>
+                </div>
+                <a href="https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST/IST%20-%20Automatisk%20sen%20ankomst.user.js" class="btn">Automatisk sen ankomst</a>
+            </div>
+        </div>
+        <!-- End of content row -->
+
+    <header>
+        <div class="anchor" id="IST-lärande"></div>
+        <h2>IST Lärande</h2>
+    </header>
+
+        <div class="row">
+            <div class="row-image">
+                <img src="bilder/scripts/placeholder.png" alt="placeholder">
+            </div>
+            <div class="row-content">
+                <div class="row-textbox">
+                    <p>Placeholder.<br><br>Placeholder. <br><strong>Placeholder.</strong></p>
+                </div>
+                <a href="/placeholder.html" class="btn">Placeholder</a>
+            </div>
+        </div>
+
+    <header>
+        <div class="anchor" id="IST-lärande"></div>
+        <h2>Webuntis</h2>
+    </header>
+
+        <div class="row">
+            <div class="row-image">
+                <img src="bilder/scripts/placeholder.png" alt="placeholder">
+            </div>
+            <div class="row-content">
+                <div class="row-textbox">
+                    <p>Placeholder.<br><br>Placeholder. <br><strong>Placeholder.</strong></p>
+                </div>
+                <a href="/placeholder.html" class="btn">Placeholder</a>
+            </div>
+        </div>
+
+    <header>
+        <div class="anchor" id="Classroom"></div>
+        <h2>Google Classroom</h2>
+    </header>
+
+        <div class="row">
+            <div class="row-image">
+                <img src="bilder/scripts/placeholder.png" alt="placeholder">
+            </div>
+            <div class="row-content">
+                <div class="row-textbox">
+                    <p>Placeholder.<br><br>Placeholder. <br><strong>Placeholder.</strong></p>
+                </div>
+                <a href="/placeholder.html" class="btn">Placeholder</a>
+            </div>
+        </div>
+
+
+
+    <!-- Add more rows above this -->
+    </main>
+</body>
+</html>
