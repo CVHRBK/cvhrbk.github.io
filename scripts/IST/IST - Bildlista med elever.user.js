@@ -5,10 +5,10 @@
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://github.com/CVHRBK/cvhrbk.github.io/
 // @match        https://*.ist.com/teacher/shell/*
-// @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/IST.png
+// @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/icons/IST.png
 // @grant        none
-// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Bildlista%20med%20elever.user.js
-// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Bildlista%20med%20elever.user.js
+// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST/IST%20-%20Bildlista%20med%20elever.user.js
+// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST/IST%20-%20Bildlista%20med%20elever.user.js
 // ==/UserScript==
 
 (function () {
