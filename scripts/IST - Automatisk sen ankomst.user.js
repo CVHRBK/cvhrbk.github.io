@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         IST - Automatisk sen ankomst
 // @description  Ställer automatiskt in +15 min på "Sen ankomst/Ogiltig", eller valfri tid eller aktuell tid via inställningar (⚙️).
-// @version      1.0.0
+// @version      1.0.1
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://github.com/CVHRBK/cvhrbk.github.io/
 // @match        https://*.ist.com/teacher/shell/*
-// @icon         https://*.ist.com/teacher/shell/favicon.ico
+// @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/IST.png
 // @grant        none
 // @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Automatisk%20sen%20ankomst.user.js
 // @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST%20-%20Automatisk%20sen%20ankomst.user.js
