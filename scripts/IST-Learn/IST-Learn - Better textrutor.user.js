@@ -7,8 +7,8 @@
 // @match        https://*.ist.com/teacher/units/*
 // @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/icons/IST.learn.png
 // @grant        none
-// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST-lLearn/IST-Learn%20-%20Better%20textrutor.user.js
-// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST-lLearn/IST-Learn%20-%20Better%20textrutor.user.js
+// @updateURL    https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST-Learn/IST-Learn%20-%20Better%20textrutor.user.js
+// @downloadURL  https://github.com/CVHRBK/cvhrbk.github.io/raw/refs/heads/main/scripts/IST-Learn/IST-Learn%20-%20Better%20textrutor.user.js
 // ==/UserScript==
 
 (function() {
