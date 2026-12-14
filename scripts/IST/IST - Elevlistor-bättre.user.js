@@ -400,7 +400,7 @@
             const item=document.createElement('div'); item.id=newItemId; item.className='v-list-item v-list-item--link theme--light';
             item.style.cursor='pointer';
             item.style.textTransform = 'none';
-            item.innerHTML='Grupplista med rutor (bättre)';
+            item.innerHTML='Elevlistor (bättre)';
             item.onclick=()=>showPopup(10);
             menuDiv.appendChild(item);
         }
