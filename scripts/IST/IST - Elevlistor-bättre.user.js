@@ -2,7 +2,7 @@
 // @name         IST - Elevlistor (bättre)
 // @description  Skapar en fil (PDF, DOCX eller ODT) med rutor (eller linjer) med elevernas namn i första kolumnen och övriga kolumner tomma. Antalet du anger är antalet tomma kolumner (namnkolumn läggs till automatiskt).
 // @version      1.0.0
-// @author       CV med hjälp av ChatGPT och Gemeni
+// @author       CVHRBK med hjälp av ChatGPT och Gemeni
 // @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
 // @icon         https://raw.githubusercontent.com/CVHRBK/cvhrbk.github.io/refs/heads/main/bilder/scripts/icons/IST.png
