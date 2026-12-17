@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IST - Närvaro på efternamn
 // @description  Låter dig sortera elevlistan efter efternamn med hjälp av databasen från "IST - Snabbare Elevuppgifter".
-// @version      1.0.0
+// @version      1.1.0
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
@@ -16,9 +16,9 @@
 
     const STORAGE_KEY = "tm_student_db_v7";
     const SORT_PREF_KEY = "tm_sort_by_lastname";
+    const SORT_STATE_KEY = "tm_sort_state";
 
-    // Sort state for the current view: 0 = none, 1 = last name asc, 2 = last name desc, 3 = date asc
-    let currentSortState = 0;
+    let lastAutoSortedKey = "";
 
     function loadDB() {
         try {
@@ -40,12 +40,20 @@
         localStorage.setItem(SORT_PREF_KEY, val ? "true" : "false");
     }
 
+    function getSavedSortState() {
+        const val = parseInt(localStorage.getItem(SORT_STATE_KEY) || "1", 10);
+        return [1, 2, 3].includes(val) ? val : 1;
+    }
+
+    function setSavedSortState(state) {
+        localStorage.setItem(SORT_STATE_KEY, String(state));
+    }
+
     function getCurrentGroupTitle() {
         const groupEl = document.querySelector(".text-subtitle-1.font-weight-bold.d-flex.flex-wrap .pr-2");
         if (!groupEl) return null;
 
         const text = normalize(groupEl.textContent);
-        // Format: "Long_name, Group_title"
         const parts = text.split(",");
         if (parts.length > 1) {
             return normalize(parts.slice(1).join(","));
@@ -62,23 +70,34 @@
         return parts[1].split("/")[0].split("?")[0];
     }
 
-    function getStudentLastName(row, groupName, db) {
+    function getStudentFromDB(row, groupName, db) {
         const studentID = getStudentIDFromRow(row);
         if (studentID && db.groups) {
-            // 1. Try exact group match first
             if (groupName && db.groups[groupName] && Array.isArray(db.groups[groupName].students)) {
                 const found = db.groups[groupName].students.find(s => s.studentID === studentID);
-                if (found && found.last) return found.last;
+                if (found) return found;
             }
-            // 2. Fallback: search all groups in DB by studentID
             for (const g of Object.keys(db.groups)) {
                 const students = db.groups[g]?.students || [];
                 const found = students.find(s => s.studentID === studentID);
-                if (found && found.last) return found.last;
+                if (found) return found;
             }
         }
+        return null;
+    }
 
-        // 3. Fallback if student isn't in DB yet: take the last word of the displayed name
+    function getStudentFirstName(row, groupName, db) {
+        const found = getStudentFromDB(row, groupName, db);
+        if (found && found.first) return found.first;
+
+        const nameEl = row.querySelector(".subtitle-2.font-weight-bold.text--primary");
+        return nameEl ? normalize(nameEl.textContent) : "";
+    }
+
+    function getStudentLastName(row, groupName, db) {
+        const found = getStudentFromDB(row, groupName, db);
+        if (found && found.last) return found.last;
+
         const nameEl = row.querySelector(".subtitle-2.font-weight-bold.text--primary");
         if (nameEl) {
             const nameParts = normalize(nameEl.textContent).split(/\s+/);
@@ -110,32 +129,30 @@
         return null;
     }
 
-    function updateHeaderVisuals(th, state) {
+    function updateHeaderVisuals(th, state, byLastName) {
         const icon = th.querySelector(".v-data-table-header__icon");
         th.classList.remove("active", "asc", "desc");
+        const modeLabel = byLastName ? "efternamn" : "förnamn";
 
         if (state === 1) {
-            // Last name ascending
             th.classList.add("active", "asc");
             th.setAttribute("aria-sort", "ascending");
-            th.setAttribute("aria-label", "Elev (efternamn): Sorterat stigande. Aktivera för sortering fallande.");
+            th.setAttribute("aria-label", `Elev (${modeLabel}): Sorterat stigande. Aktivera för sortering fallande.`);
             if (icon) icon.textContent = "arrow_upward";
         } else if (state === 2) {
-            // Last name descending
             th.classList.add("active", "desc");
             th.setAttribute("aria-sort", "descending");
-            th.setAttribute("aria-label", "Elev (efternamn): Sorterat fallande. Aktivera för sortering efter datum.");
+            th.setAttribute("aria-label", `Elev (${modeLabel}): Sorterat fallande. Aktivera för sortering efter datum.`);
             if (icon) icon.textContent = "arrow_downward";
         } else if (state === 3) {
-            // Date ascending
             th.classList.add("active", "asc");
             th.setAttribute("aria-sort", "ascending");
-            th.setAttribute("aria-label", "Elev (datum): Sorterat stigande. Aktivera för sortering efter efternamn.");
+            th.setAttribute("aria-label", `Elev (datum): Sorterat stigande. Aktivera för sortering efter ${modeLabel}.`);
             if (icon) icon.textContent = "arrow_upward";
         }
     }
 
-    function sortTable(th, state) {
+    function sortTable(th, state, byLastName = getSortByLastName()) {
         const table = th.closest("table");
         const tbody = table ? table.querySelector("tbody") : document.querySelector("tbody");
         if (!tbody) return;
@@ -148,9 +165,13 @@
 
         rows.sort((rowA, rowB) => {
             if (state === 1 || state === 2) {
-                const lastA = getStudentLastName(rowA, groupName, db);
-                const lastB = getStudentLastName(rowB, groupName, db);
-                const cmp = lastA.localeCompare(lastB, "sv");
+                const nameA = byLastName
+                    ? getStudentLastName(rowA, groupName, db)
+                    : getStudentFirstName(rowA, groupName, db);
+                const nameB = byLastName
+                    ? getStudentLastName(rowB, groupName, db)
+                    : getStudentFirstName(rowB, groupName, db);
+                const cmp = nameA.localeCompare(nameB, "sv");
                 return state === 1 ? cmp : -cmp;
             } else if (state === 3) {
                 const dateA = getStudentDate(rowA);
@@ -161,7 +182,12 @@
         });
 
         rows.forEach(row => tbody.appendChild(row));
-        updateHeaderVisuals(th, state);
+        updateHeaderVisuals(th, state, byLastName);
+    }
+
+    function applySavedSort(th) {
+        const savedState = getSavedSortState();
+        sortTable(th, savedState, getSortByLastName());
     }
 
     function closeAllMenus() {
@@ -171,7 +197,6 @@
     function createSettingsButton(th) {
         if (th.querySelector(".tm-sort-settings-btn")) return;
 
-        // Ensure header can anchor the popup menu
         if (getComputedStyle(th).position === "static") {
             th.style.position = "relative";
         }
@@ -183,7 +208,7 @@
         Object.assign(btn.style, {
             cursor: "pointer",
             marginLeft: "6px",
-            fontSize: "14px",
+            fontSize: "18px",
             userSelect: "none",
             display: "inline-block",
             verticalAlign: "middle"
@@ -237,10 +262,11 @@
 
             checkbox.addEventListener("change", () => {
                 setSortByLastName(checkbox.checked);
-                currentSortState = 0;
+                sortTable(th, getSavedSortState(), checkbox.checked);
+                lastAutoSortedKey = `${location.pathname}|${getCurrentGroupTitle() || ""}`;
             });
 
-            const text = document.createTextNode("Sortera på efternamn");
+            const text = document.createTextNode("Sortera efter efternamn");
             label.appendChild(checkbox);
             label.appendChild(text);
             menu.appendChild(label);
@@ -256,24 +282,18 @@
         th.setAttribute("data-tm-sort-hooked", "true");
 
         th.addEventListener("click", (e) => {
-            // Ignore clicks inside our settings button or menu
             if (e.target.closest(".tm-sort-settings-btn") || e.target.closest(".tm-sort-settings-menu")) {
                 return;
-            }
-
-            if (!getSortByLastName()) {
-                currentSortState = 0;
-                return; // Let Vuetify sort normally by first name
             }
 
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
 
-            // Cycle: 1 (Last name asc) -> 2 (Last name desc) -> 3 (Date asc) -> 1
-            currentSortState = (currentSortState % 3) + 1;
-            sortTable(th, currentSortState);
-        }, true); // Capture phase to intercept before Vuetify's handler
+            const nextState = (getSavedSortState() % 3) + 1;
+            setSavedSortState(nextState);
+            sortTable(th, nextState, getSortByLastName());
+        }, true);
     }
 
     document.addEventListener("click", (e) => {
@@ -283,13 +303,31 @@
     });
 
     function run() {
-        if (!isTargetPage()) return;
+        if (!isTargetPage()) {
+            lastAutoSortedKey = "";
+            return;
+        }
 
         const th = findElevHeader();
         if (!th) return;
 
         createSettingsButton(th);
         attachHeaderInterceptor(th);
+
+        const currentKey = `${location.pathname}|${getCurrentGroupTitle() || ""}`;
+        if (currentKey !== lastAutoSortedKey) {
+            lastAutoSortedKey = currentKey;
+            applySavedSort(th);
+            // Re-apply shortly after in case Vuetify finishes rendering/re-sorting the table
+            setTimeout(() => {
+                const currentTh = findElevHeader();
+                if (currentTh && isTargetPage()) applySavedSort(currentTh);
+            }, 150);
+            setTimeout(() => {
+                const currentTh = findElevHeader();
+                if (currentTh && isTargetPage()) applySavedSort(currentTh);
+            }, 500);
+        }
     }
 
     new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
