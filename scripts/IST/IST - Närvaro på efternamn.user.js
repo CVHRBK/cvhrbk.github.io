@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IST - Närvaro på efternamn
-// @description  Låter dig sortera elevlistan efter efternamn med hjälp av databasen från "IST - Snabbare Elevuppgifter".
-// @version      1.1.0
+// @description  Låter dig sortera elever i närvarorapporteringen efter efternamn. Smyger även in ett mellanslag efter "av" i "7 av31 elever"
+// @version      1.2.0
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
@@ -17,6 +17,7 @@
     const STORAGE_KEY = "tm_student_db_v7";
     const SORT_PREF_KEY = "tm_sort_by_lastname";
     const SORT_STATE_KEY = "tm_sort_state";
+    const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
     let lastAutoSortedKey = "";
 
@@ -28,9 +29,105 @@
         }
     }
 
+    function saveDB(db) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function pruneOldDBEntries() {
+        const db = loadDB();
+        if (!db.groups || typeof db.groups !== "object") return;
+
+        const now = Date.now();
+        let changed = false;
+
+        for (const groupName of Object.keys(db.groups)) {
+            const group = db.groups[groupName];
+            if (!group || typeof group !== "object") continue;
+
+            if (!group.lastSeen) {
+                group.lastSeen = now;
+                changed = true;
+            } else if (now - group.lastSeen > ONE_YEAR_MS) {
+                delete db.groups[groupName];
+                changed = true;
+            }
+        }
+
+        if (changed) saveDB(db);
+    }
+
+    function touchGroupLastSeen(groupName) {
+        if (!groupName) return;
+        const db = loadDB();
+        if (db.groups && db.groups[groupName]) {
+            db.groups[groupName].lastSeen = Date.now();
+            saveDB(db);
+        }
+    }
+
     function normalize(t) {
         return (t || "").trim();
     }
+
+    // --- Scraping logic from base script (makes this script standalone) ---
+    function findColumnIndexes(wrapper) {
+        const headers = wrapper.querySelectorAll("thead th");
+        let first = null, last = null;
+        headers.forEach((th, i) => {
+            const txt = normalize(th.textContent).toLowerCase();
+            if (txt.includes("förnamn")) first = i;
+            if (txt.includes("efternamn")) last = i;
+        });
+        return { first, last };
+    }
+
+    function scrapeMinaElever() {
+        const wrapper = document.querySelector(".v-data-table__wrapper");
+        if (!wrapper) return;
+
+        const groupEl = document.querySelector(".v-select__selection");
+        if (!groupEl) return;
+
+        const group = normalize(groupEl.textContent);
+        if (group === "Alla elever" || group === "Alla grupper") return;
+
+        const { first, last } = findColumnIndexes(wrapper);
+        if (first === null || last === null) return;
+
+        const db = loadDB();
+        if (!db.groups[group]) db.groups[group] = { students: [], lastSeen: Date.now() };
+        let changed = false;
+
+        wrapper.querySelectorAll("tbody tr").forEach(row => {
+            const tds = row.querySelectorAll("td");
+            if (!tds.length) return;
+
+            const a = row.querySelector("a[href*='/students/']");
+            if (!a) return;
+
+            const href = a.getAttribute("href");
+            const parts = href.split("/students/");
+            if (parts.length !== 2) return;
+
+            const shellID = parts[0].split("/").pop();
+            const studentID = parts[1].split("/").pop();
+
+            const firstName = normalize(tds[first].textContent);
+            const lastName = normalize(tds[last].textContent);
+
+            if (!db.groups[group].students.find(s => s.studentID === studentID)) {
+                db.groups[group].students.push({ first: firstName, last: lastName, shellID, studentID });
+                changed = true;
+            }
+        });
+
+        db.groups[group].lastSeen = Date.now();
+        if (changed) {
+            db.groups[group].students.sort((a, b) => a.first.localeCompare(b.first, "sv"));
+        }
+        saveDB(db);
+    }
+    // ----------------------------------------------------------------------
 
     function getSortByLastName() {
         return localStorage.getItem(SORT_PREF_KEY) === "true";
@@ -59,6 +156,12 @@
             return normalize(parts.slice(1).join(","));
         }
         return text;
+    }
+
+    function doesGroupExistInDB(groupName) {
+        if (!groupName) return false;
+        const db = loadDB();
+        return Boolean(db.groups && db.groups[groupName]);
     }
 
     function getStudentIDFromRow(row) {
@@ -109,6 +212,16 @@
     function getStudentDate(row) {
         const dateEl = row.querySelector(".text--secondary");
         return dateEl ? normalize(dateEl.textContent) : "";
+    }
+
+    function fixAbsenceCountTypo() {
+        const spans = document.querySelectorAll(".v-toolbar__title.text-subtitle-1.text--primary span");
+        spans.forEach(span => {
+            const text = span.textContent;
+            if (text && /\bav(\d+)/.test(text)) {
+                span.textContent = text.replace(/\bav(\d+)/, "av $1");
+            }
+        });
     }
 
     function isTargetPage() {
@@ -194,25 +307,54 @@
         document.querySelectorAll(".tm-sort-settings-menu").forEach(m => m.remove());
     }
 
-    function createSettingsButton(th) {
-        if (th.querySelector(".tm-sort-settings-btn")) return;
+    function createOrUpdateSettingsButton(th) {
+        const groupName = getCurrentGroupTitle();
+        const groupExists = doesGroupExistInDB(groupName);
+        const stateTag = groupExists ? "ok" : "missing";
+
+        let btn = th.querySelector(".tm-sort-settings-btn");
+        if (btn && btn.getAttribute("data-tm-group-state") === stateTag) {
+            return;
+        }
+        if (btn) {
+            btn.remove();
+            closeAllMenus();
+        }
 
         if (getComputedStyle(th).position === "static") {
             th.style.position = "relative";
         }
 
-        const btn = document.createElement("span");
+        btn = document.createElement("span");
         btn.className = "tm-sort-settings-btn";
-        btn.textContent = "⚙️";
-        btn.title = "Sorteringsinställningar";
-        Object.assign(btn.style, {
-            cursor: "pointer",
-            marginLeft: "6px",
-            fontSize: "18px",
-            userSelect: "none",
-            display: "inline-block",
-            verticalAlign: "middle"
-        });
+        btn.setAttribute("data-tm-group-state", stateTag);
+
+        if (groupExists) {
+            btn.textContent = "⚙️";
+            btn.title = "Sorteringsinställningar";
+            Object.assign(btn.style, {
+                cursor: "pointer",
+                marginLeft: "6px",
+                fontSize: "18px",
+                userSelect: "none",
+                display: "inline-block",
+                verticalAlign: "middle"
+            });
+        } else {
+            btn.textContent = "⚠️ grupp saknas";
+            btn.title = "Gruppen saknas i databasen";
+            Object.assign(btn.style, {
+                cursor: "pointer",
+                marginLeft: "6px",
+                fontSize: "12px",
+                fontWeight: "normal",
+                color: "#b45309",
+                userSelect: "none",
+                display: "inline-block",
+                verticalAlign: "middle",
+                whiteSpace: "nowrap"
+            });
+        }
 
         btn.addEventListener("click", (e) => {
             e.preventDefault();
@@ -238,7 +380,8 @@
                 borderRadius: "4px",
                 padding: "8px 12px",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
-                whiteSpace: "nowrap",
+                whiteSpace: groupExists ? "nowrap" : "normal",
+                maxWidth: groupExists ? "none" : "260px",
                 fontWeight: "normal",
                 fontSize: "13px",
                 color: "#333"
@@ -246,30 +389,36 @@
 
             menu.addEventListener("click", (ev) => ev.stopPropagation());
 
-            const label = document.createElement("label");
-            Object.assign(label.style, {
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                cursor: "pointer",
-                margin: "0"
-            });
+            if (groupExists) {
+                const label = document.createElement("label");
+                Object.assign(label.style, {
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    cursor: "pointer",
+                    margin: "0"
+                });
 
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.checked = getSortByLastName();
-            checkbox.style.cursor = "pointer";
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = getSortByLastName();
+                checkbox.style.cursor = "pointer";
 
-            checkbox.addEventListener("change", () => {
-                setSortByLastName(checkbox.checked);
-                sortTable(th, getSavedSortState(), checkbox.checked);
-                lastAutoSortedKey = `${location.pathname}|${getCurrentGroupTitle() || ""}`;
-            });
+                checkbox.addEventListener("change", () => {
+                    setSortByLastName(checkbox.checked);
+                    sortTable(th, getSavedSortState(), checkbox.checked);
+                    lastAutoSortedKey = `${location.pathname}|${getCurrentGroupTitle() || ""}`;
+                });
 
-            const text = document.createTextNode("Sortera efter efternamn");
-            label.appendChild(checkbox);
-            label.appendChild(text);
-            menu.appendChild(label);
+                const text = document.createTextNode("Sortera efter efternamn");
+                label.appendChild(checkbox);
+                label.appendChild(text);
+                menu.appendChild(label);
+            } else {
+                const msg = document.createElement("div");
+                msg.textContent = "För att kunna sortera på efternamn måste man först titta på elevlistan i Mina Elever.";
+                menu.appendChild(msg);
+            }
 
             th.appendChild(menu);
         });
@@ -303,6 +452,14 @@
     });
 
     function run() {
+        // Scrape student database when viewing "Mina elever"
+        const title = document.querySelector(".v-toolbar__title");
+        if (title && normalize(title.textContent) === "Mina elever") {
+            scrapeMinaElever();
+        }
+
+        fixAbsenceCountTypo();
+
         if (!isTargetPage()) {
             lastAutoSortedKey = "";
             return;
@@ -311,12 +468,14 @@
         const th = findElevHeader();
         if (!th) return;
 
-        createSettingsButton(th);
+        createOrUpdateSettingsButton(th);
         attachHeaderInterceptor(th);
 
-        const currentKey = `${location.pathname}|${getCurrentGroupTitle() || ""}`;
+        const groupName = getCurrentGroupTitle();
+        const currentKey = `${location.pathname}|${groupName || ""}`;
         if (currentKey !== lastAutoSortedKey) {
             lastAutoSortedKey = currentKey;
+            touchGroupLastSeen(groupName);
             applySavedSort(th);
             // Re-apply shortly after in case Vuetify finishes rendering/re-sorting the table
             setTimeout(() => {
@@ -330,6 +489,7 @@
         }
     }
 
+    pruneOldDBEntries();
     new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("load", run);
 })();
