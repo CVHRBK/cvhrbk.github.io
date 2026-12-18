@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IST - Närvaro på efternamn
-// @description  Låter dig sortera elever i närvarorapporteringen efter efternamn. Smyger även in ett mellanslag efter "av" i "7 av31 elever"
-// @version      1.2.1
+// @description  Låter dig sortera elevlistan efter efternamn. Fungerar fristående eller tillsammans med "IST - Snabbare Elevuppgifter".
+// @version      1.2.2
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
@@ -17,7 +17,7 @@
     const STORAGE_KEY = "tm_student_db_v7";
     const SORT_PREF_KEY = "tm_sort_by_lastname";
     const SORT_STATE_KEY = "tm_sort_state";
-    const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+    const SCHOOL_YEAR_KEY = "tm_db_school_year";
 
     let lastAutoSortedKey = "";
 
@@ -33,35 +33,20 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
 
-    function pruneOldDBEntries() {
-        const db = loadDB();
-        if (!db.groups || typeof db.groups !== "object") return;
-
-        const now = Date.now();
-        let changed = false;
-
-        for (const groupName of Object.keys(db.groups)) {
-            const group = db.groups[groupName];
-            if (!group || typeof group !== "object") continue;
-
-            if (!group.lastSeen) {
-                group.lastSeen = now;
-                changed = true;
-            } else if (now - group.lastSeen > ONE_YEAR_MS) {
-                delete db.groups[groupName];
-                changed = true;
-            }
-        }
-
-        if (changed) saveDB(db);
+    function getCurrentSchoolYear() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth(); // 0 = Jan, ..., 7 = Aug
+        return month >= 7 ? year : year - 1;
     }
 
-    function touchGroupLastSeen(groupName) {
-        if (!groupName) return;
-        const db = loadDB();
-        if (db.groups && db.groups[groupName]) {
-            db.groups[groupName].lastSeen = Date.now();
-            saveDB(db);
+    function resetDBIfNewSchoolYear() {
+        const currentSchoolYear = String(getCurrentSchoolYear());
+        const savedSchoolYear = localStorage.getItem(SCHOOL_YEAR_KEY);
+
+        if (savedSchoolYear !== currentSchoolYear) {
+            saveDB({ groups: {} });
+            localStorage.setItem(SCHOOL_YEAR_KEY, currentSchoolYear);
         }
     }
 
@@ -95,7 +80,7 @@
         if (first === null || last === null) return;
 
         const db = loadDB();
-        if (!db.groups[group]) db.groups[group] = { students: [], lastSeen: Date.now() };
+        if (!db.groups[group]) db.groups[group] = { students: [] };
         let changed = false;
 
         wrapper.querySelectorAll("tbody tr").forEach(row => {
@@ -121,11 +106,10 @@
             }
         });
 
-        db.groups[group].lastSeen = Date.now();
         if (changed) {
             db.groups[group].students.sort((a, b) => a.first.localeCompare(b.first, "sv"));
+            saveDB(db);
         }
-        saveDB(db);
     }
     // ----------------------------------------------------------------------
 
@@ -147,40 +131,39 @@
     }
 
     function findMatchingGroupName() {
-    const groupEl = document.querySelector(".text-subtitle-1.font-weight-bold.d-flex.flex-wrap .pr-2");
-    if (!groupEl) return null;
+        const groupEl = document.querySelector(".text-subtitle-1.font-weight-bold.d-flex.flex-wrap .pr-2");
+        if (!groupEl) return null;
 
-    const text = normalize(groupEl.textContent);
-    const db = loadDB();
-    const savedGroups = db.groups ? Object.keys(db.groups) : [];
+        const text = normalize(groupEl.textContent);
+        const db = loadDB();
+        const savedGroups = db.groups ? Object.keys(db.groups) : [];
 
-    // 1. Exact match on full text
-    if (savedGroups.includes(text)) return text;
+        // 1. Exact match on full text
+        if (savedGroups.includes(text)) return text;
 
-    // 2. Try every comma-separated suffix from last comma to first
-    // (Handles "Long_name, middle, Group_title" as well as group names that contain a comma)
-    const parts = text.split(",");
-    for (let i = parts.length - 1; i >= 1; i--) {
-        const candidate = normalize(parts.slice(i).join(","));
-        if (savedGroups.includes(candidate)) return candidate;
+        // 2. Try every comma-separated suffix from last comma to first
+        const parts = text.split(",");
+        for (let i = parts.length - 1; i >= 1; i--) {
+            const candidate = normalize(parts.slice(i).join(","));
+            if (savedGroups.includes(candidate)) return candidate;
+        }
+
+        // 3. Fallback if not found in DB: return text after the last comma
+        if (parts.length > 1) {
+            return normalize(parts[parts.length - 1]);
+        }
+        return text;
     }
 
-    // 3. Fallback if not found in DB: return text after the last comma
-    if (parts.length > 1) {
-        return normalize(parts[parts.length - 1]);
+    function getCurrentGroupTitle() {
+        return findMatchingGroupName();
     }
-    return text;
-}
 
-function getCurrentGroupTitle() {
-    return findMatchingGroupName();
-}
-
-function doesGroupExistInDB(groupName) {
-    if (!groupName) return false;
-    const db = loadDB();
-    return Boolean(db.groups && db.groups[groupName]);
-}
+    function doesGroupExistInDB(groupName) {
+        if (!groupName) return false;
+        const db = loadDB();
+        return Boolean(db.groups && db.groups[groupName]);
+    }
 
     function getStudentIDFromRow(row) {
         const a = row.querySelector("a[href*='/students/']");
@@ -493,7 +476,6 @@ function doesGroupExistInDB(groupName) {
         const currentKey = `${location.pathname}|${groupName || ""}`;
         if (currentKey !== lastAutoSortedKey) {
             lastAutoSortedKey = currentKey;
-            touchGroupLastSeen(groupName);
             applySavedSort(th);
             // Re-apply shortly after in case Vuetify finishes rendering/re-sorting the table
             setTimeout(() => {
@@ -507,7 +489,7 @@ function doesGroupExistInDB(groupName) {
         }
     }
 
-    pruneOldDBEntries();
+    resetDBIfNewSchoolYear();
     new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("load", run);
 })();
