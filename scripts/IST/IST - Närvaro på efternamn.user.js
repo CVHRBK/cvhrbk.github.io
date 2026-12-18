@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IST - Närvaro på efternamn
 // @description  Låter dig sortera elever i närvarorapporteringen efter efternamn. Smyger även in ett mellanslag efter "av" i "7 av31 elever"
-// @version      1.2.0
+// @version      1.2.1
 // @author       CVHRBK med hjälp av Gemini
 // @namespace    https://cvhrbk.github.io/script.html
 // @match        https://*.ist.com/teacher/shell/*
@@ -146,23 +146,41 @@
         localStorage.setItem(SORT_STATE_KEY, String(state));
     }
 
-    function getCurrentGroupTitle() {
-        const groupEl = document.querySelector(".text-subtitle-1.font-weight-bold.d-flex.flex-wrap .pr-2");
-        if (!groupEl) return null;
+    function findMatchingGroupName() {
+    const groupEl = document.querySelector(".text-subtitle-1.font-weight-bold.d-flex.flex-wrap .pr-2");
+    if (!groupEl) return null;
 
-        const text = normalize(groupEl.textContent);
-        const parts = text.split(",");
-        if (parts.length > 1) {
-            return normalize(parts.slice(1).join(","));
-        }
-        return text;
+    const text = normalize(groupEl.textContent);
+    const db = loadDB();
+    const savedGroups = db.groups ? Object.keys(db.groups) : [];
+
+    // 1. Exact match on full text
+    if (savedGroups.includes(text)) return text;
+
+    // 2. Try every comma-separated suffix from last comma to first
+    // (Handles "Long_name, middle, Group_title" as well as group names that contain a comma)
+    const parts = text.split(",");
+    for (let i = parts.length - 1; i >= 1; i--) {
+        const candidate = normalize(parts.slice(i).join(","));
+        if (savedGroups.includes(candidate)) return candidate;
     }
 
-    function doesGroupExistInDB(groupName) {
-        if (!groupName) return false;
-        const db = loadDB();
-        return Boolean(db.groups && db.groups[groupName]);
+    // 3. Fallback if not found in DB: return text after the last comma
+    if (parts.length > 1) {
+        return normalize(parts[parts.length - 1]);
     }
+    return text;
+}
+
+function getCurrentGroupTitle() {
+    return findMatchingGroupName();
+}
+
+function doesGroupExistInDB(groupName) {
+    if (!groupName) return false;
+    const db = loadDB();
+    return Boolean(db.groups && db.groups[groupName]);
+}
 
     function getStudentIDFromRow(row) {
         const a = row.querySelector("a[href*='/students/']");
